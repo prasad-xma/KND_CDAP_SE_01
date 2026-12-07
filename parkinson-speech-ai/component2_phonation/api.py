@@ -119,7 +119,7 @@ async def _score_recording(audio: UploadFile, extract_vowel_segment: bool) -> di
         "probability_hc": result["probability_hc"],
         "features": result["features"],
         "extraction_used": extract_vowel_segment,
-        "model_used": "vowel_combined_tuned" if extract_vowel_segment else "readtext",
+        "model_used": "phone_only" if extract_vowel_segment else "readtext",
     }
     if segment_info:
         response.update(segment_info)
@@ -141,8 +141,9 @@ async def screen_phonation(
     recording would be testing it outside what it was ever trained on):
       - True: the longest vowel-like segment is cropped out first (see
         vowel_segmentation.py) and only that is measured - the cropped clip
-        resembles a sustained-vowel recording, so the vowel-combined-tuned
-        model (82.7% CV accuracy) is used.
+        resembles a sustained-vowel recording, so the phone-only vowel
+        model (VOWEL_MODEL_PATH; 70% CV accuracy, 68% balanced - see
+        results/component2_phonation/phone_only_metrics.json) is used.
       - False (default): the whole recording is measured as-is. This is
         the ReadText baseline's own approach, so the readtext-trained model
         (~78% CV accuracy, trained on MDVR-KCL English passage recordings)

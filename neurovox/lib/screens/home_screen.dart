@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             }),
           ),
           SpeechMotorTestScreen(
-            onResult: (result) => setState(() => _speechMotorResult = result),
+            onResult: (ddk) => setState(() => _speechMotorResult = SpeechMotorResult.fromDdk(ddk)),
             onClose: () => setState(() {
               if (_progressStep == 3) _progressStep = 4;
               _currentIndex = 0;

@@ -9,7 +9,7 @@ import '../core/i18n/language_controller.dart';
 import '../core/models/ddk_result.dart';
 import '../core/services/ddk_api_service.dart';
 import '../core/widgets/language_toggle_button.dart';
-import '../core/models/speech_motor_result.dart';
+import '../features/acoustic_noise/quality_gate.dart';
 
 class SpeechMotorTestScreen extends StatefulWidget {
   final VoidCallback? onClose;
@@ -134,6 +134,12 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       _error = null;
     });
     try {
+      // Component 1: both takes must pass the quality gate before Component 3
+      // scores them. A rejection throws QualityGateRejected, whose message
+      // tells the user how to re-record.
+      await QualityGate.check(task: QualityTask.ddk, filePath: paPath, filename: 'ddk_pa.wav');
+      await QualityGate.check(task: QualityTask.ddk, filePath: taPath, filename: 'ddk_ta.wav');
+
       final result = await DdkApiService.screenDualRecording(
         paFilePath: paPath,
         taFilePath: taPath,
@@ -147,9 +153,12 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       await _deleteTemporaryFiles(paPath, taPath);
     } catch (error) {
       if (!mounted) return;
+      // Both recordings are deleted below, so start again from "pa".
       setState(() {
         _isProcessing = false;
         _error = error.toString();
+        _task = 'pa';
+        _paPath = null;
       });
       await _deleteTemporaryFiles(paPath, taPath);
     }

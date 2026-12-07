@@ -42,11 +42,11 @@ def test_health_ok(client):
     assert body["model_found"] is True
 
 
-def test_vowel_segment_mode_returns_vowel_combined_tuned(client):
+def test_vowel_segment_mode_returns_phone_only(client):
     response = _post_single(client, _wav_bytes(make_vowel()), extract_vowel_segment=True)
     assert response.status_code == 200
     body = response.json()
-    assert body["model_used"] == "vowel_combined_tuned"
+    assert body["model_used"] == "phone_only"
     assert body["extraction_used"] is True
     assert body["prediction"] in ("PD", "HC")
     assert body["probability_pd"] + body["probability_hc"] == pytest.approx(1.0, abs=1e-6)
@@ -90,7 +90,7 @@ def test_m4a_upload(client, tmp_path):
     )
     response = _post_single(client, m4a_path.read_bytes(), filename="phone.m4a", extract_vowel_segment=True)
     assert response.status_code == 200
-    assert response.json()["model_used"] == "vowel_combined_tuned"
+    assert response.json()["model_used"] == "phone_only"
 
 
 def test_upload_temp_files_removed(client, tmp_path, monkeypatch):
@@ -127,5 +127,5 @@ def test_dual_fuses_vowel_and_phrase_results(client):
     body = response.json()
     expected = (body["vowel_task"]["probability_pd"] + body["phrase_task"]["probability_pd"]) / 2
     assert body["probability_pd"] == pytest.approx(expected, abs=1e-9)
-    assert body["vowel_task"]["model_used"] == "vowel_combined_tuned"
+    assert body["vowel_task"]["model_used"] == "phone_only"
     assert body["phrase_task"]["model_used"] == "readtext"

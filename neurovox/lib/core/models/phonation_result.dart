@@ -20,7 +20,7 @@ class PhonationResult {
     this.segmentStartSeconds,
     this.segmentEndSeconds,
     this.segmentDurationSeconds,
-    this.modelUsed = 'vowel_combined_tuned',
+    this.modelUsed = 'phone_only',
   });
 
   factory PhonationResult.fromJson(Map<String, dynamic> json) {
@@ -35,7 +35,7 @@ class PhonationResult {
       segmentStartSeconds: (json['segment_start_seconds'] as num?)?.toDouble(),
       segmentEndSeconds: (json['segment_end_seconds'] as num?)?.toDouble(),
       segmentDurationSeconds: (json['segment_duration_seconds'] as num?)?.toDouble(),
-      modelUsed: json['model_used'] as String? ?? 'vowel_combined_tuned',
+      modelUsed: json['model_used'] as String? ?? 'phone_only',
     );
   }
 
@@ -134,7 +134,7 @@ class PhonationMultiResult {
       probabilityHc: probabilityHc,
       features: avgFeatures,
       extractionUsed: true,
-      modelUsed: recordings.isNotEmpty ? recordings.first.modelUsed : 'vowel_combined_tuned',
+      modelUsed: recordings.isNotEmpty ? recordings.first.modelUsed : 'phone_only',
     );
   }
 }
