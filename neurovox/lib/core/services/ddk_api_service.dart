@@ -6,9 +6,13 @@ import 'package:http/http.dart' as http;
 import '../models/ddk_result.dart';
 
 class DdkApiService {
+  // Port 8002: 8000 is Component 2 (phonation), 8001 is Component 1 (quality gate).
+  // Same API_HOST define as the other services, so one flag points the phone
+  // at the laptop: flutter run --dart-define=API_HOST=<laptop-wifi-ip>
+  static const String _host = String.fromEnvironment('API_HOST', defaultValue: '127.0.0.1');
   static const String baseUrl = String.fromEnvironment(
     'DDK_API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8001',
+    defaultValue: 'http://$_host:8002',
   );
 
   static Future<DdkResult> screenDualRecording({
@@ -38,7 +42,7 @@ class DdkApiService {
     } on SocketException {
       throw Exception(
         'Could not reach the Component 3 server at $baseUrl. '
-        'Start uvicorn component3_ddk.api:app on port 8001 and verify that '
+        'Start uvicorn component3_ddk.api:app on port 8002 and verify that '
         'the phone can reach this address.',
       );
     } on http.ClientException catch (error) {

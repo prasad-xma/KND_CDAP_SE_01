@@ -16,13 +16,12 @@ class FusionResult {
 }
 
 class RiskFusion {
-  // Reliability weights: each modality's own validated balanced accuracy,
-  // same idea as the "weighted_ensemble" strategy in
-  // fusion/train_italian_pvs_fusion.py (weight by how trustworthy that
-  // modality's model actually is, not a fixed 50/50 split). Motor's weight
-  // is low while it only produces a placeholder value.
-  static const double phonationWeight = 0.7;
-  static const double motorWeight = 0.3;
+  // Equal weights: the speech-motor score now comes from Component 3's real
+  // DDK model (it used to be a 0.5 placeholder, which is why it had 0.3).
+  // A plain average matches the backend's screening/predict_screening.py,
+  // so the app and the backend give the same fused score.
+  static const double phonationWeight = 0.5;
+  static const double motorWeight = 0.5;
 
   static const double lowRiskCutoff = 0.35;
   static const double highRiskCutoff = 0.65;

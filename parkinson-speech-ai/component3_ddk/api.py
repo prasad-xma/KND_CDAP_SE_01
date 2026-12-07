@@ -1,7 +1,9 @@
 """FastAPI inference API for Component 3 DDK recordings.
 
 Run from parkinson-speech-ai:
-    uvicorn component3_ddk.api:app --reload --host 0.0.0.0 --port 8001
+    uvicorn component3_ddk.api:app --reload --host 0.0.0.0 --port 8002
+
+(8000 = Component 2 phonation, 8001 = Component 1 quality gate.)
 """
 
 import os
