@@ -1,9 +1,7 @@
 """Standalone HTTP server for Component 2 (phonation), independent of
 Components 1/3 so it can be built and demoed on its own.
 
-Wraps `predict.predict()` using the best real result this component has
-(the vowel-combined tuned model, 82.7% CV accuracy / 82.8% balanced
-accuracy on 126 participants) behind one endpoint, so the Flutter app's
+Wraps `predict.predict()` behind one endpoint, so the Flutter app's
 `features/phonation/` screen has something to call.
 
 Run from `parkinson-speech-ai/`:
@@ -25,7 +23,7 @@ from .predict import REPO_ROOT, predict
 from .vowel_segmentation import extract_longest_vowel_clip
 
 VOWEL_MODEL_PATH = os.path.join(
-    REPO_ROOT, "models", "component2_phonation_vowel_combined_tuned.joblib"
+    REPO_ROOT, "models", "component2_phonation_phone_only.joblib"
 )
 READTEXT_MODEL_PATH = os.path.join(
     REPO_ROOT, "models", "component2_phonation_readtext_rf.joblib"
@@ -121,7 +119,7 @@ async def _score_recording(audio: UploadFile, extract_vowel_segment: bool) -> di
         "probability_hc": result["probability_hc"],
         "features": result["features"],
         "extraction_used": extract_vowel_segment,
-        "model_used": "vowel_combined_tuned" if extract_vowel_segment else "readtext",
+        "model_used": "phone_only" if extract_vowel_segment else "readtext",
     }
     if segment_info:
         response.update(segment_info)
@@ -143,8 +141,9 @@ async def screen_phonation(
     recording would be testing it outside what it was ever trained on):
       - True: the longest vowel-like segment is cropped out first (see
         vowel_segmentation.py) and only that is measured - the cropped clip
-        resembles a sustained-vowel recording, so the vowel-combined-tuned
-        model (82.7% CV accuracy) is used.
+        resembles a sustained-vowel recording, so the phone-only vowel
+        model (VOWEL_MODEL_PATH; 70% CV accuracy, 68% balanced - see
+        results/component2_phonation/phone_only_metrics.json) is used.
       - False (default): the whole recording is measured as-is. This is
         the ReadText baseline's own approach, so the readtext-trained model
         (~78% CV accuracy, trained on MDVR-KCL English passage recordings)

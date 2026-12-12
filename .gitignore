@@ -220,7 +220,7 @@ __marimo__/
 # Personal working files - not for the shared repo
 /proposal report/
 /check/
-parkinson-speech-ai/docs/Component2_Proposal_Report.docx
+parkinson-speech-ai/docs/
 ~$*.docx
 
 # Generated Component 3 notebook artifacts
