@@ -20,7 +20,12 @@ import pandas as pd
 from .features import FEATURE_NAMES, extract_ddk_features
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = REPO_ROOT / "models" / "component3_ddk_ddk_rf.joblib"
+MODEL_PATH = (
+    REPO_ROOT
+    / "models"
+    / "component3_ddk_mobile_recorded"
+    / "component3_ddk_mobile_rf.joblib"
+)
 PERSONAL_DDK_DIR = REPO_ROOT / "data" / "personal_ddk"
 DEFAULT_AUDIO_PATHS = (
     PERSONAL_DDK_DIR / "DDK001-pa.wav",

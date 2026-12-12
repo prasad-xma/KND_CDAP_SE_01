@@ -1,0 +1,27 @@
+{
+  "dataset": "It_mobile_recorded",
+  "recordings_total": 59,
+  "usable_recordings": 59,
+  "participants_total": 30,
+  "train_participants": 24,
+  "test_participants": 6,
+  "cv_accuracy_mean": 0.8994444444444446,
+  "cv_accuracy_std": 0.08597787952255956,
+  "heldout_recording_accuracy": 0.8333333333333334,
+  "heldout_participant_accuracy": 0.8333333333333334,
+  "feature_names": [
+    "ddk_rate",
+    "mean_ioi",
+    "std_ioi",
+    "cv_ioi",
+    "num_pauses",
+    "pause_ratio",
+    "mean_spectral_centroid",
+    "std_spectral_centroid",
+    "mean_spectral_bandwidth",
+    "mean_mfcc1",
+    "mean_mfcc2",
+    "mean_mfcc3"
+  ],
+  "failures": []
+}
