@@ -20,10 +20,12 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from .predict import REPO_ROOT, predict
-from .vowel_segmentation import extract_longest_vowel_clip
+from .preprocessing import VowelTooShortError, preprocess_vowel
 
+# Trained by `train_phone_only --preprocess`, i.e. on preprocess_vowel output -
+# the same preprocessing applied below, so training and prediction match.
 VOWEL_MODEL_PATH = os.path.join(
-    REPO_ROOT, "models", "component2_phonation_phone_only.joblib"
+    REPO_ROOT, "models", "component2_phonation_phone_only_preprocessed.joblib"
 )
 READTEXT_MODEL_PATH = os.path.join(
     REPO_ROOT, "models", "component2_phonation_readtext_rf.joblib"
@@ -31,6 +33,14 @@ READTEXT_MODEL_PATH = os.path.join(
 # Kept for backwards compatibility with the /health check below.
 MODEL_PATH = VOWEL_MODEL_PATH
 ALLOWED_EXTENSIONS = (".wav", ".m4a", ".mp3")
+
+# Sent with the 422 for a vowel held under ANALYSIS_WINDOW_SECONDS, so the app
+# can tell "could not hold 'aaa'" (itself worth flagging after repeated tries)
+# apart from other unusable recordings. The detail text stays user-facing.
+ERROR_CODE_HEADER = "X-Phonation-Error"
+VOWEL_TOO_SHORT_CODE = "vowel_too_short"
+# No voice found at all (silence, mic problem, or the person cannot phonate).
+NO_VOICE_CODE = "no_voice"
 
 app = FastAPI(title="Component 2 - Phonation Screening API")
 
@@ -41,6 +51,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[ERROR_CODE_HEADER],
 )
 
 
@@ -89,25 +100,28 @@ async def _score_recording(audio: UploadFile, extract_vowel_segment: bool) -> di
 
         predict_path = tmp_path
         if extract_vowel_segment:
-            segment = extract_longest_vowel_clip(tmp_path)
-            if segment is None:
+            processed = preprocess_vowel(tmp_path)
+            if processed is None:
                 raise HTTPException(
                     status_code=422,
                     detail="No sustained vowel-like segment (>=150ms continuous voicing) found.",
+                    headers={ERROR_CODE_HEADER: NO_VOICE_CODE},
                 )
-            clip_path, start, end, duration = segment
+            clip_path, segment_info = processed
             predict_path = clip_path
-            segment_info = {
-                "segment_start_seconds": round(start, 3),
-                "segment_end_seconds": round(end, 3),
-                "segment_duration_seconds": round(duration, 3),
-            }
 
         model_path = VOWEL_MODEL_PATH if extract_vowel_segment else READTEXT_MODEL_PATH
         result = predict(predict_path, model_path=model_path)
+    except VowelTooShortError as e:
+        raise HTTPException(
+            status_code=422,
+            detail=str(e),
+            headers={ERROR_CODE_HEADER: VOWEL_TOO_SHORT_CODE},
+        )
     except ValueError as e:
         # e.g. "No voiced frames detected" - a genuinely bad/silent recording
-        raise HTTPException(status_code=422, detail=str(e))
+        headers = {ERROR_CODE_HEADER: NO_VOICE_CODE} if str(e).startswith("No voiced frames") else None
+        raise HTTPException(status_code=422, detail=str(e), headers=headers)
     finally:
         os.remove(tmp_path)
         if clip_path and os.path.exists(clip_path):
@@ -119,7 +133,7 @@ async def _score_recording(audio: UploadFile, extract_vowel_segment: bool) -> di
         "probability_hc": result["probability_hc"],
         "features": result["features"],
         "extraction_used": extract_vowel_segment,
-        "model_used": "phone_only" if extract_vowel_segment else "readtext",
+        "model_used": "phone_only_preprocessed" if extract_vowel_segment else "readtext",
     }
     if segment_info:
         response.update(segment_info)
@@ -139,11 +153,11 @@ async def screen_phonation(
     actually matches what it's being fed, so the prediction is meaningful
     either way (applying the vowel model to a whole untrimmed phrase
     recording would be testing it outside what it was ever trained on):
-      - True: the longest vowel-like segment is cropped out first (see
-        vowel_segmentation.py) and only that is measured - the cropped clip
-        resembles a sustained-vowel recording, so the phone-only vowel
-        model (VOWEL_MODEL_PATH; 70% CV accuracy, 68% balanced - see
-        results/component2_phonation/phone_only_metrics.json) is used.
+      - True: the recording goes through preprocessing.preprocess_vowel
+        (16 kHz, held-vowel crop, peak normalisation) and the phone-only
+        model trained on that same preprocessing is used (VOWEL_MODEL_PATH;
+        77.4% CV accuracy, 76.4% balanced - see
+        results/component2_phonation/phone_only_preprocessed_metrics.json).
       - False (default): the whole recording is measured as-is. This is
         the ReadText baseline's own approach, so the readtext-trained model
         (~78% CV accuracy, trained on MDVR-KCL English passage recordings)

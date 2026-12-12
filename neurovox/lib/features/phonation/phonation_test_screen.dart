@@ -13,6 +13,7 @@ import '../../core/i18n/language_controller.dart';
 import '../../core/models/phonation_result.dart';
 import '../../core/services/phonation_api_service.dart';
 import '../acoustic_noise/quality_gate.dart';
+import '../acoustic_noise/take_recorder.dart' show takeSeconds, takeStopAtMs;
 
 const Color _bg = Color(0xFF0A0E14);
 const Color _surface = Color(0xFF131A24);
@@ -58,8 +59,85 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
   final List<String> _vowelMultiFilePaths = [];
   final List<List<int>> _vowelMultiByteLists = [];
 
+  // Every vowel take has the same length (auto-stop), so all recordings are
+  // comparable. The server analyses the centred 2 s of the held "aaa"
+  // (component2_phonation/preprocessing.py, ANALYSIS_WINDOW_SECONDS); the
+  // countdown shows 5 s, but recording stops at takeStopAtMs (4.8 s), the
+  // same as Component 1's take_recorder: the gate rejects anything over 5 s,
+  // and the mic stops a little after it is told to.
+  static const int _vowelRecordSeconds = takeSeconds;
+
   int _vowelElapsedSeconds = 0;
   Timer? _vowelCountdownTimer;
+
+  // Takes in a row where "aaa" was too short (server 422 vowel_too_short).
+  // Kept across closing/reopening the record sheet; reset on a real result.
+  int _shortVowelAttempts = 0;
+  // Same, for takes with no voice at all (Component 1 gate reason 'no_voice'
+  // or this component's no_voice error).
+  int _noVoiceAttempts = 0;
+
+  String _attemptText(int n, int max) =>
+      _s('shortVowelAttempt').replaceAll('{n}', '$n').replaceAll('{max}', '$max');
+
+  /// Counts one no-voice take. Below the limit it shows [message] and lets the
+  /// user record again; at the limit it reports "no voice detected" (no score)
+  /// and closes the record sheet.
+  Future<void> _countNoVoiceTake(BuildContext modalContext, String message) async {
+    _noVoiceAttempts++;
+    if (_noVoiceAttempts >= PhonationApiService.maxNoVoiceAttempts) {
+      final noVoice = PhonationDualResult.noVoiceDetected();
+      await _resetStepState();
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _recordError = null;
+        _lastResult = noVoice;
+        _noVoiceAttempts = 0;
+        _shortVowelAttempts = 0;
+      });
+      widget.onResult?.call(noVoice);
+      if (modalContext.mounted) Navigator.pop(modalContext);
+      return;
+    }
+    setState(() {
+      _isProcessing = false;
+      _recordError = '$message\n${_attemptText(_noVoiceAttempts, PhonationApiService.maxNoVoiceAttempts)}';
+    });
+  }
+
+  /// Counts one take where "aaa" was too short. Below the limit it shows
+  /// [message] and lets the user record again; at the limit it reports "could
+  /// not hold the vowel" (no score) and closes the record sheet.
+  Future<void> _countShortVowelTake(BuildContext modalContext, String message) async {
+    _shortVowelAttempts++;
+    if (_shortVowelAttempts >= PhonationApiService.maxShortVowelAttempts) {
+      final notHeld = PhonationDualResult.couldNotHoldVowel();
+      await _resetStepState();
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _recordError = null;
+        _lastResult = notHeld;
+        _shortVowelAttempts = 0;
+        _noVoiceAttempts = 0;
+      });
+      widget.onResult?.call(notHeld);
+      if (modalContext.mounted) Navigator.pop(modalContext);
+      return;
+    }
+    setState(() {
+      _isProcessing = false;
+      _recordError =
+          '$message\n${_attemptText(_shortVowelAttempts, PhonationApiService.maxShortVowelAttempts)}';
+    });
+  }
+
+  /// Component 1 says 'no_voice' both for real silence and for a voice that
+  /// was there but too short (under half the take). Its voice check passing
+  /// means a voice WAS heard - so that is a too-short "aaa", not "no voice".
+  static bool _gateHeardShortVoice(QualityGateRejected e) =>
+      e.report.reason == PhonationApiService.noVoiceReason && (e.report.voiceCheck?.passed ?? false);
 
   void _cancelVowelCountdown() {
     _vowelCountdownTimer?.cancel();
@@ -71,9 +149,23 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
     void Function(void Function()) setModalState,
   ) {
     _vowelElapsedSeconds = 0;
-    _vowelCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      _vowelElapsedSeconds++;
-      if (modalContext.mounted) setModalState(() {});
+    final DateTime startedAt = DateTime.now();
+    // Timed from the real elapsed time, not by counting ticks, so a delayed
+    // tick cannot make the take run long.
+    _vowelCountdownTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) async {
+      final int elapsedMs = DateTime.now().difference(startedAt).inMilliseconds;
+      final int elapsedSeconds = elapsedMs ~/ 1000;
+      final bool secondChanged = elapsedSeconds != _vowelElapsedSeconds;
+      _vowelElapsedSeconds = elapsedSeconds;
+      if (elapsedMs >= takeStopAtMs) {
+        _cancelVowelCountdown();
+        if (_isRecording && modalContext.mounted) {
+          await _stopStepAndAdvance(modalContext, setModalState);
+        }
+        if (modalContext.mounted) setModalState(() {});
+        return;
+      }
+      if (secondChanged && modalContext.mounted) setModalState(() {});
     });
   }
 
@@ -229,6 +321,16 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
           final f = File(path);
           if (await f.exists()) await f.delete();
         }
+        if (e is QualityGateRejected && e.report.reason == PhonationApiService.noVoiceReason) {
+          if (!modalContext.mounted) return;
+          if (_gateHeardShortVoice(e)) {
+            await _countShortVowelTake(modalContext, _s('shortVowelMsg'));
+          } else {
+            await _countNoVoiceTake(modalContext, e.toString());
+          }
+          refreshModal();
+          return;
+        }
         setState(() {
           _recordError = e.toString();
           _isProcessing = false;
@@ -259,25 +361,23 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
         setState(() {
           _isProcessing = false;
           _lastResult = dualResult;
+          _shortVowelAttempts = 0;
+          _noVoiceAttempts = 0;
         });
         widget.onResult?.call(dualResult);
         if (modalContext.mounted) Navigator.pop(modalContext);
+      } on VowelTooShortException catch (e) {
+        if (!mounted || !modalContext.mounted) return;
+        await _countShortVowelTake(modalContext, e.message);
+      } on NoVoiceException catch (e) {
+        if (!mounted || !modalContext.mounted) return;
+        await _countNoVoiceTake(modalContext, e.message);
       } catch (e) {
         if (!mounted) return;
-        if (e.toString().contains('No voiced frames')) {
-          final noVoiceResult = PhonationDualResult.noVoiceDetected();
-          setState(() {
-            _isProcessing = false;
-            _lastResult = noVoiceResult;
-          });
-          widget.onResult?.call(noVoiceResult);
-          if (modalContext.mounted) Navigator.pop(modalContext);
-        } else {
-          setState(() {
-            _isProcessing = false;
-            _recordError = e.toString();
-          });
-        }
+        setState(() {
+          _isProcessing = false;
+          _recordError = e.toString();
+        });
       } finally {
         await _resetStepState();
       }
@@ -483,7 +583,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                   const SizedBox(height: 18),
                   if (isStep1 && _isRecording) ...[
                     Text(
-                      '$_vowelElapsedSeconds',
+                      '${(_vowelRecordSeconds - _vowelElapsedSeconds).clamp(0, _vowelRecordSeconds)}',
                       style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.w800,
@@ -520,7 +620,8 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                   ],
                   const Spacer(),
                   GestureDetector(
-                    onTap: _isProcessing
+                    // The vowel take has a fixed length: no early stop.
+                    onTap: _isProcessing || (isStep1 && _isRecording)
                         ? null
                         : () async {
                             if (!_isRecording) {
@@ -569,7 +670,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                     _isProcessing
                         ? _s('pleaseWait')
                         : _isRecording
-                            ? _s('tapToStop')
+                            ? (isStep1 ? _s('autoStopHint') : _s('tapToStop'))
                             : _s('tapToStart'),
                     style: const TextStyle(fontSize: 12.5, color: _textFaint),
                   ),
@@ -681,16 +782,58 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
     );
   }
 
+  /// Shown instead of a score when the vowel test could not be completed.
+  Widget _buildIncompleteTestCard({required String titleKey, required String descKey}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: _surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _warn.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: _warn, size: 40),
+          const SizedBox(height: 12),
+          Text(
+            _s(titleKey),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800, color: _warn, fontSize: 16),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _s(descKey),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _textSecondary, fontSize: 12.5, height: 1.45),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _s('disclaimer'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _textFaint, fontSize: 11, fontStyle: FontStyle.italic),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildResultCenterpiece(PhonationDualResult result) {
+    if (result.couldNotHoldVowel) {
+      return _buildIncompleteTestCard(titleKey: 'vowelNotHeldTitle', descKey: 'vowelNotHeldDesc');
+    }
+    if (result.noVoiceDetected) {
+      return _buildIncompleteTestCard(titleKey: 'noVoiceGiveUpTitle', descKey: 'noVoiceGiveUpDesc');
+    }
     final bool flagged = result.isPd;
-    final Color accent = result.noVoiceDetected ? _danger : (flagged ? _warn : _accent);
+    final Color accent = flagged ? _warn : _accent;
 
     return Column(
       children: [
         _buildConfidenceGauge(result.probabilityHc, result.probabilityPd, accent),
         const SizedBox(height: 4),
         Text(
-          result.noVoiceDetected ? _s('noVoiceDetected') : (flagged ? _s('pdIndicators') : _s('hcRange')),
+          flagged ? _s('pdIndicators') : _s('hcRange'),
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w800, color: accent, fontSize: 16),
         ),
@@ -1020,6 +1163,8 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                       onPressed: () {
                         setState(() {
                           _lastResult = null;
+                          _shortVowelAttempts = 0;
+                          _noVoiceAttempts = 0;
                           _showMoreVowelParams = false;
                           _showMorePhraseParams = false;
                         });
@@ -1118,7 +1263,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                 ),
               ],
 
-              if (features != null && features.isNotEmpty && !(_lastResult?.noVoiceDetected ?? false)) ...[
+              if (features != null && features.isNotEmpty && (_lastResult?.hasScore ?? false)) ...[
                 const SizedBox(height: 30),
                 _buildTaskDetailSection(
                   taskLabel: _s('vowelTaskLabel'),

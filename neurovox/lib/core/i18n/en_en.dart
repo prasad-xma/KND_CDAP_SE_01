@@ -9,7 +9,22 @@ const Map<String, String> enEnStrings = {
   'step2Badge': 'STEP 2 OF 2',
   'step1Title': 'Sustained Vowel Task',
   'step1Instruction':
-      'Take a breath and say "aaaa" clearly into the microphone, holding the sound steady.',
+      'Take a deep breath and say "aaaa" into the microphone, holding the sound steady for 5 seconds. Recording stops automatically.',
+  'autoStopHint': 'Keep holding "aaaa" - recording stops automatically',
+  'shortVowelAttempt': 'Attempt {n} of {max}.',
+  'shortVowelMsg': 'The "aaa" sound was too short. Take a breath and hold "aaa" steadily until the recording stops.',
+  'vowelNotHeldTitle': 'Could not hold the "aaa" sound',
+  'vowelNotHeldDesc':
+      'You found it hard to hold "aaa" steadily for 2 seconds, even after a few tries. This can happen for many reasons, but it can also be a sign worth checking. Please talk to a doctor about it.',
+  'vowelNotHeldReportDesc':
+      'No voice score could be calculated because the "aaa" sound could not be held for 2 seconds. This is not a healthy result. Please talk to a doctor.',
+  'vowelNotHeldCard': 'Test not completed: the "aaa" sound could not be held for 2 seconds after several tries.',
+  'noVoiceGiveUpTitle': 'No voice was detected',
+  'noVoiceGiveUpDesc':
+      'We could not hear a voice after a few tries. First check that the microphone is not covered and the phone is close to your mouth. If you cannot make a voice sound, or your voice is very weak, please see a doctor.',
+  'noVoiceReportDesc':
+      'No voice score could be calculated because no voice was detected after several tries. This is not a healthy result. If the microphone was working, please see a doctor.',
+  'noVoiceCard': 'Test not completed: no voice was detected after several tries.',
   'recordingBadgePrefix': 'RECORDING',
   'recordingCapturedNext': 'Recording captured! Tap the mic for the next one.',
   'toggleExtractOn': 'Extract vowel segment first, then measure',

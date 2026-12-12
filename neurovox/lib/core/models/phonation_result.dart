@@ -20,7 +20,7 @@ class PhonationResult {
     this.segmentStartSeconds,
     this.segmentEndSeconds,
     this.segmentDurationSeconds,
-    this.modelUsed = 'phone_only',
+    this.modelUsed = 'phone_only_preprocessed',
   });
 
   factory PhonationResult.fromJson(Map<String, dynamic> json) {
@@ -35,7 +35,7 @@ class PhonationResult {
       segmentStartSeconds: (json['segment_start_seconds'] as num?)?.toDouble(),
       segmentEndSeconds: (json['segment_end_seconds'] as num?)?.toDouble(),
       segmentDurationSeconds: (json['segment_duration_seconds'] as num?)?.toDouble(),
-      modelUsed: json['model_used'] as String? ?? 'phone_only',
+      modelUsed: json['model_used'] as String? ?? 'phone_only_preprocessed',
     );
   }
 
@@ -50,6 +50,11 @@ class PhonationDualResult {
   final PhonationResult? phraseTask;
   final bool noVoiceDetected;
 
+  /// The person tried several times but could not hold "aaa" for the 2 s the
+  /// model needs. There is no PD/HC score: the probabilities are placeholders
+  /// and must not be shown or fused (see [hasScore]).
+  final bool couldNotHoldVowel;
+
   const PhonationDualResult({
     required this.prediction,
     required this.probabilityPd,
@@ -57,7 +62,11 @@ class PhonationDualResult {
     required this.vowelTask,
     this.phraseTask,
     this.noVoiceDetected = false,
+    this.couldNotHoldVowel = false,
   });
+
+  /// False when there is no real model score to show or fuse.
+  bool get hasScore => !couldNotHoldVowel && !noVoiceDetected;
 
   factory PhonationDualResult.fromJson(Map<String, dynamic> json) {
     return PhonationDualResult(
@@ -71,14 +80,27 @@ class PhonationDualResult {
     );
   }
 
+  /// No voice was heard in several tries. Like [couldNotHoldVowel] there is no
+  /// score (it used to be reported as 100% PD, which then went into fusion).
   factory PhonationDualResult.noVoiceDetected() {
-    const placeholder = PhonationResult(prediction: 'PD', probabilityPd: 1.0, probabilityHc: 0.0);
+    const placeholder = PhonationResult(prediction: 'NONE', probabilityPd: 0.0, probabilityHc: 0.0);
     return const PhonationDualResult(
-      prediction: 'PD',
-      probabilityPd: 1.0,
+      prediction: 'NONE',
+      probabilityPd: 0.0,
       probabilityHc: 0.0,
       vowelTask: placeholder,
       noVoiceDetected: true,
+    );
+  }
+
+  factory PhonationDualResult.couldNotHoldVowel() {
+    const placeholder = PhonationResult(prediction: 'NONE', probabilityPd: 0.0, probabilityHc: 0.0);
+    return const PhonationDualResult(
+      prediction: 'NONE',
+      probabilityPd: 0.0,
+      probabilityHc: 0.0,
+      vowelTask: placeholder,
+      couldNotHoldVowel: true,
     );
   }
 
@@ -134,7 +156,7 @@ class PhonationMultiResult {
       probabilityHc: probabilityHc,
       features: avgFeatures,
       extractionUsed: true,
-      modelUsed: recordings.isNotEmpty ? recordings.first.modelUsed : 'phone_only',
+      modelUsed: recordings.isNotEmpty ? recordings.first.modelUsed : 'phone_only_preprocessed',
     );
   }
 }

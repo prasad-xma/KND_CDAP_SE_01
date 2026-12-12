@@ -53,6 +53,105 @@ python -m component2_phonation.predict path/to/recording.wav readtext
 python -m component2_phonation.predict path/to/recording.wav vowel
 ```
 
+## Preprocessing (phone-only model, used by the app)
+
+`preprocessing.py` - `preprocess_vowel()` is applied to every recording at BOTH
+training (`python -m component2_phonation.train_phone_only --preprocess`) and
+prediction (`api.py`, vowel mode):
+
+1. decode to mono WAV, 2. resample to 16 kHz, 3. remove DC offset,
+4. crop the held vowel (Praat voicing segments, gaps <= 250 ms joined so short
+PD voice breaks stay in, longest region kept - drops leading/trailing silence),
+5. **fixed 2.0 s analysis window**: the vowel must be held >= 2 s (else
+`VowelTooShortError`, a 422 with a user-facing message in the API) and only
+its centred 2 s is analysed, 6. peak-normalise to 0.9.
+
+**Recording length.** The app records every "aaa" take for exactly 5 s
+(countdown, auto-stop, no early stop), leaving room around the 2 s window for a
+slow start and a tailing-off end.
+
+### Why a fixed window (v2)
+
+Without it, cropped vowels ran 1.1-7.1 s and healthy ones were longer than PD
+ones (median 3.9 s vs 2.7 s), while std_f0 / max_f0 / std_rms grow with clip
+length - so length itself could separate the classes. The window removes that.
+17 of 110 recordings held "aaa" < 2 s and are excluded, leaving 93 (33 PD / 60 HC).
+Same 93 recordings, same participant-grouped 5-fold CV:
+
+| Setup | Accuracy | Balanced acc. | HC recall | PD recall |
+|---|---|---|---|---|
+| Raw recordings | 72.0% | 68.8% | 80.0% | 57.6% |
+| v1: crop only | 74.2% | 72.5% | 78.3% | 66.7% |
+| **v2: crop + 2 s window (current model)** | **77.4%** | **76.4%** | **80.0%** | **72.7%** |
+
+Caveat: v2's hyperparameters were searched on these 93 recordings, the other two
+rows reuse hyperparameters chosen on all 110, which favours v2 slightly. And 93
+recordings from mostly non-Sri-Lankan sources is still small - treat ~76% as
+indicative until checked on the Sinhala collection.
+
+### Why preprocessing at all (v1)
+
+The earlier model was trained on whole raw recordings but the API scored a
+cropped vowel clip. Same participant-grouped 5-fold CV, 110 recordings
+(40 PD / 70 HC):
+
+| Setup | Accuracy | Balanced acc. | HC recall | PD recall |
+|---|---|---|---|---|
+| Train raw, test raw (old reported number) | 70.0% | 68.4% | 74.3% | 62.5% |
+| Train raw, test preprocessed (approximates the old app, see note) | 61.8% | 54.5% | 81.4% | **27.5%** |
+| Train v1-preprocessed, test v1-preprocessed | 70.9% | 68.6% | 77.1% | 60.0% |
+
+Preprocessing does not raise the headline number - its value is that the
+number now describes what the app really does. Note on the middle row: the old
+API cropped the longest *unbroken* voiced run at the original sample rate with
+no normalisation, while this row tests on `preprocess_vowel` output, so it is
+an approximation of the old app's behaviour, not an exact replay - but it shows
+the raw-trained model breaks down (PD recall ~28%) once silence is removed. Also note healthy recordings are longer than PD ones (median
+7.5 s Italian HC vs 4.0 s PD), so on raw audio the silence proportion could act
+as a non-PD shortcut; cropping removes it.
+
+Current model: `models/component2_phonation_phone_only_preprocessed.joblib` (v2)
+(metrics: `results/component2_phonation/phone_only_preprocessed_metrics.json`).
+Kept for comparison: `component2_phonation_phone_only.joblib` (raw) and
+`component2_phonation_phone_only_preprocessed_v1.joblib`
+(`phone_only_preprocessed_v1_metrics.json`).
+
+### Italian PD phone recordings (tested 2026-12-12, not used)
+
+`match_phone_pd_italian.py` matches each phone re-recording to its original
+Italian PVS file by vowel length, giving 18 usable files from 16 speakers
+(`phone_recorded_pd_italian_mapping.csv`, anonymised IDs). Adding them dropped
+CV accuracy from 77.4% to 69.4% (balanced 76.4% → 69.0%), and the model got
+only 50% of them right. A classifier separates Italian PD from AH PD
+recordings 72% of the time, so they differ by recording conditions (they are
+much quieter), not only by disease. `INCLUDE_PD_ITALIAN` stays False; the
+model with them is kept as `..._v3_with_italian_pd.joblib`.
+
+### Training-data augmentation (tested 2026-12-12, not used)
+
+`augment_experiment.py` adds changed copies of the training speakers'
+recordings (other 2 s windows of the same vowel, white noise at 30/20 dB SNR,
+4 kHz band-limit) to the training folds only; test folds are real recordings.
+Mean over 10 grouped CV splits, v2 model settings:
+
+| Training data | Accuracy | Balanced | PD recall |
+|---|---|---|---|
+| Real only (93) | 78.2% | 76.9% | 72.4% |
+| + other windows | 75.8% | 74.4% | 69.7% |
+| + noise | 73.3% | 69.4% | 56.1% |
+| + band-limit | 77.7% | 76.2% | 70.9% |
+| + all (≈413 rows) | 73.7% | 70.7% | 60.3% |
+
+No augmentation beat real-only data; noise cut PD recall most. At 20 dB SNR the
+healthy copies move into the PD range (median HNR 17.7 → 15.4 dB, PD real
+14.6; ZCR 0.097 → 0.111, PD real 0.109; shimmer 0.095 → 0.102), so they
+teach the model that PD-like values can be healthy. Jitter barely changed.
+The extra windows went mostly to healthy speakers (52 of 72), who hold the
+vowel longer, which skews the training data further towards HC. Band-limiting
+changed almost nothing, which suggests the features hold up on narrow-band
+phone audio. More speakers, not more copies, is what this model needs.
+Full results: `results/component2_phonation/augmentation_experiment*.json`.
+
 ## Notes / caveats
 
 - **ReadText is a stand-in, not the real task.** MDVR-KCL has no sustained-vowel

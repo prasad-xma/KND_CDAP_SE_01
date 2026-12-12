@@ -26,29 +26,44 @@ class ReportsScreen extends StatelessWidget {
     final PhonationDualResult? r = phonationResult;
     final SpeechMotorResult? m = speechMotorResult;
 
-    final bool hasFusedScore = r != null && m != null;
+    // "Could not hold aaa" has no phonation score, so nothing is fused, and the
+    // summary must never read as healthy - it asks for a clinical check instead.
+    final bool vowelNotHeld = r != null && r.couldNotHoldVowel;
+    final bool noVoice = r != null && r.noVoiceDetected;
+    final bool phonationIncomplete = vowelNotHeld || noVoice;
+    final bool hasFusedScore = r != null && r.hasScore && m != null;
     final FusionResult? fusion = hasFusedScore
         ? RiskFusion.compute(phonationProbabilityPd: r.probabilityPd, motorProbabilityPd: m.probabilityPd)
         : null;
 
-    final Color tierColor = switch (fusion?.tier) {
-      RiskTier.low => _accent,
-      RiskTier.moderate => _warn,
-      RiskTier.high => _danger,
-      null => _accent,
-    };
-    final String tierTitleKey = switch (fusion?.tier) {
-      RiskTier.low => 'riskTierLowTitle',
-      RiskTier.moderate => 'riskTierModerateTitle',
-      RiskTier.high => 'riskTierHighTitle',
-      null => 'finalScorePendingTitle',
-    };
-    final String tierDescKey = switch (fusion?.tier) {
-      RiskTier.low => 'riskTierLowDesc',
-      RiskTier.moderate => 'riskTierModerateDesc',
-      RiskTier.high => 'riskTierHighDesc',
-      null => 'finalScorePendingDesc',
-    };
+    final Color tierColor = phonationIncomplete
+        ? _warn
+        : switch (fusion?.tier) {
+            RiskTier.low => _accent,
+            RiskTier.moderate => _warn,
+            RiskTier.high => _danger,
+            null => _accent,
+          };
+    final String tierTitleKey = vowelNotHeld
+        ? 'vowelNotHeldTitle'
+        : noVoice
+        ? 'noVoiceGiveUpTitle'
+        : switch (fusion?.tier) {
+            RiskTier.low => 'riskTierLowTitle',
+            RiskTier.moderate => 'riskTierModerateTitle',
+            RiskTier.high => 'riskTierHighTitle',
+            null => 'finalScorePendingTitle',
+          };
+    final String tierDescKey = vowelNotHeld
+        ? 'vowelNotHeldReportDesc'
+        : noVoice
+        ? 'noVoiceReportDesc'
+        : switch (fusion?.tier) {
+            RiskTier.low => 'riskTierLowDesc',
+            RiskTier.moderate => 'riskTierModerateDesc',
+            RiskTier.high => 'riskTierHighDesc',
+            null => 'finalScorePendingDesc',
+          };
 
     return ListenableBuilder(
       listenable: LanguageController.instance,
@@ -95,6 +110,18 @@ class ReportsScreen extends StatelessWidget {
                   children: [
                     if (hasFusedScore)
                       _buildScoreGauge(fusion!.fusedProbabilityPd, tierColor)
+                    else if (phonationIncomplete)
+                      Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                          color: _warn.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: Icon(Icons.warning_amber_rounded, size: 38, color: _warn),
+                        ),
+                      )
                     else
                       Container(
                         width: 84,
@@ -204,6 +231,40 @@ class ReportsScreen extends StatelessWidget {
   }
 
   Widget _buildPhonationResults(PhonationDualResult r) {
+    if (!r.hasScore) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: _surfaceRaised,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: _warn.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: _warn, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('vowelTaskFullLabel'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tr(r.noVoiceDetected ? 'noVoiceCard' : 'vowelNotHeldCard'),
+                    style: const TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Column(
       children: [
         _buildTaskResultCard(
