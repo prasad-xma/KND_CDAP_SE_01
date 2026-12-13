@@ -3,13 +3,11 @@ const Map<String, String> enEnStrings = {
   'title': 'Phonation Test',
   'subtitle': 'Speech-based acoustic biomarker assessment',
   'taskTitle': 'Two-Step Voice Check',
-  'taskDesc':
-      'Two quick recordings: first hold a vowel sound steady, then read a short sentence aloud. Takes about 20 seconds total.',
+  'taskDesc': 'Two quick recordings: first hold a vowel sound steady, then read a short sentence aloud. Takes about 20 seconds total.',
   'step1Badge': 'STEP 1 OF 2',
   'step2Badge': 'STEP 2 OF 2',
   'step1Title': 'Sustained Vowel Task',
-  'step1Instruction':
-      'Take a breath and say "aaaa" clearly into the microphone, holding the sound steady.',
+  'step1Instruction': 'Take a breath and say "aaaa" clearly into the microphone, holding the sound steady.',
   'recordingBadgePrefix': 'RECORDING',
   'recordingCapturedNext': 'Recording captured! Tap the mic for the next one.',
   'toggleExtractOn': 'Extract vowel segment first, then measure',
@@ -32,17 +30,16 @@ const Map<String, String> enEnStrings = {
   'meanZcr': 'Mean Zero-Crossing Rate',
   'stdZcr': 'Zero-Crossing Rate Std Dev',
   'reasonTitle': 'Why this result?',
-  'jitterNormalMsg': 'is within the normal range (below 1.04%) — not a PD indicator here.',
-  'jitterHighMsg':
-      'is above the normal range (below 1.04%) — irregular vocal fold vibration, a common PD sign.',
-  'shimmerNormalMsg': 'is within the normal range (below 3.81%) — not a PD indicator here.',
-  'shimmerHighMsg':
-      'is above the normal range (below 3.81%) — amplitude instability, a common PD sign.',
-  'hnrNormalMsg': 'is within the normal range (above 20dB) — not a PD indicator here.',
-  'hnrLowMsg':
-      'is below the normal range (above 20dB) — more noise/breathiness in the voice, a common PD sign.',
-  'reasonDisclaimer':
-      'These reference ranges are for context only - the model\'s prediction comes from all 10 features combined, not these three alone.',
+  'jitterNormalMsg':
+      'is within the normal range (below 1.04%) — not a PD indicator here.',
+  'jitterHighMsg': 'is above the normal range (below 1.04%) — irregular vocal fold vibration, a common PD sign.',
+  'shimmerNormalMsg':
+      'is within the normal range (below 3.81%) — not a PD indicator here.',
+  'shimmerHighMsg': 'is above the normal range (below 3.81%) — amplitude instability, a common PD sign.',
+  'hnrNormalMsg':
+      'is within the normal range (above 20dB) — not a PD indicator here.',
+  'hnrLowMsg': 'is below the normal range (above 20dB) — more noise/breathiness in the voice, a common PD sign.',
+  'reasonDisclaimer': 'These reference ranges are for context only - the model\'s prediction comes from all 10 features combined, not these three alone.',
   'modalTitle': 'Vocal Biomarker Check',
   'modalInstruction': 'Please speak a short sentence or two clearly into the microphone for about 5-10 seconds.',
   'analyzing': 'Analyzing recording...',
@@ -54,12 +51,9 @@ const Map<String, String> enEnStrings = {
   'micPermission': 'Microphone permission is required to run this test.',
   'recordingFailed': 'Recording failed - no audio captured. Try again.',
   'analysisComplete': 'Analysis Complete',
-  'resultIntro':
-      'Real result from Component 2\'s phonation model (vowel-combined tuned, 82.7% CV accuracy on held-out data).',
-  'resultIntroReadtext':
-      'Real result from Component 2\'s ReadText model (trained on MDVR-KCL English passage recordings, ~78% CV accuracy).',
-  'resultIntroDual':
-      'Fused result from both tasks: the sustained-vowel model (82.7% CV accuracy) and the read-aloud model (~78% CV accuracy), averaged.',
+  'resultIntro': 'Real result from Component 2\'s phonation model (vowel-combined tuned, 82.7% CV accuracy on held-out data).',
+  'resultIntroReadtext': 'Real result from Component 2\'s ReadText model (trained on MDVR-KCL English passage recordings, ~78% CV accuracy).',
+  'resultIntroDual': 'Fused result from both tasks: the sustained-vowel model (82.7% CV accuracy) and the read-aloud model (~78% CV accuracy), averaged.',
   'vowelTaskLabel': 'Vowel Task',
   'phraseTaskLabel': 'Phrase Task',
   'modelPrediction': 'Model Prediction:',
@@ -118,7 +112,8 @@ const Map<String, String> enEnStrings = {
   'notifications': 'Notifications',
   'noNotifications': 'No new notifications right now.',
   'dailyCheckIn': 'Daily Voice Check-in',
-  'dailyCheckInSubtitle': 'Take 30 seconds to track your vocal biomarkers today',
+  'dailyCheckInSubtitle':
+      'Take 30 seconds to track your vocal biomarkers today',
   'startCheckIn': 'Start Check-in',
   'screeningModules': 'Screening Modules',
   'viewAll': 'View all',
@@ -139,15 +134,26 @@ const Map<String, String> enEnStrings = {
   'motorTitle': 'Speech-Motor Test',
   'motorSubtitle': 'Articulatory coordination & DDK syllable repetition',
   'ddkPaTaskTitle': 'PA repetition',
-  'ddkPaTaskInstruction': 'When the countdown ends, say “PA” repeatedly for 6 seconds.',
+  'ddkPaTaskInstruction':
+      'When the countdown ends, say “PA” repeatedly for 6 seconds.',
   'ddkTaTaskTitle': 'TA repetition',
-  'ddkTaTaskInstruction': 'When the countdown ends, say “TA” repeatedly for 6 seconds.',
+  'ddkTaTaskInstruction':
+      'When the countdown ends, say “TA” repeatedly for 6 seconds.',
   'ddkGetReady': 'Get ready. Recording starts in',
   'ddkRecordingPrefix': 'Recording',
   'startPaTask': 'Start PA task',
   'startTaTask': 'Start TA task',
   'meanPdProbability': 'Mean PD probability (descriptive only)',
   'recordAgain': 'Record again',
+  'ddkTwoRecordings': 'Two short recordings',
+  'ddkCaptured': 'Recording captured',
+  'ddkAnalyzing': 'Analyzing both recordings…',
+  'ddkStartsAutomatically': 'Recording starts automatically',
+  'ddkKeepRepeating': 'Keep repeating until the timer ends',
+  'ddkResultTitle': 'Your recording results',
+  'ddkChartSubtitle': 'PD probability from each recording',
+  'ddkPdProbability': 'PD probability',
+  'ddkDescriptiveNote': 'A model output for these recordings, not a diagnosis.',
   'ddkRateTitle': 'Diadochokinetic (DDK) Rate',
   'secondsRemainingSuffix': 'Seconds Left',
   'repeatPatakaPrompt': 'Repeat "PA-TA-KA" rapidly',
@@ -167,7 +173,8 @@ const Map<String, String> enEnStrings = {
   'viewDetailedReportButton': 'View Detailed Report',
 
   'homePhonationCardTitle': 'Phonation Screening',
-  'homePhonationCardDesc': 'Run a sustained-vowel voice test to check your acoustic biomarkers.',
+  'homePhonationCardDesc':
+      'Run a sustained-vowel voice test to check your acoustic biomarkers.',
   'startTestButton': 'Start Test',
   'assessmentModulesTitle': 'Assessment Modules',
   'seeAllButton': 'See All',
@@ -194,23 +201,22 @@ const Map<String, String> enEnStrings = {
   'reportsTitle': 'Reports & Risk Analysis',
   'reportsSubtitle': 'Multi-modal vocal biomarker fusion results',
   'finalScorePendingTitle': 'Final score pending',
-  'finalScorePendingDesc':
-      'The fused risk score needs both Phonation and Speech-Motor results. Complete both assessments to see it here.',
+  'finalScorePendingDesc': 'The fused risk score needs both Phonation and Speech-Motor results. Complete both assessments to see it here.',
   'riskTierLowTitle': 'Low risk indicators',
   'riskTierLowDesc': 'Both assessments show patterns consistent with healthy speech. No immediate concern.',
   'riskTierModerateTitle': 'Mixed / borderline signals',
   'riskTierModerateDesc': 'The combined result is inconclusive. Consider retesting or monitoring over time.',
   'riskTierHighTitle': 'Elevated risk indicators',
-  'riskTierHighDesc':
-      'This does not mean you have Parkinson\'s disease - voice/speech changes can have many causes. It would be a good idea to consult a doctor for a proper evaluation.',
-  'fusionDiscordantNote':
-      'The two assessments point in different directions, which adds uncertainty to this result.',
+  'riskTierHighDesc': 'This does not mean you have Parkinson\'s disease - voice/speech changes can have many causes. It would be a good idea to consult a doctor for a proper evaluation.',
+  'fusionDiscordantNote': 'The two assessments point in different directions, which adds uncertainty to this result.',
   'phonationResultsSectionTitle': 'Phonation Test Results',
   'speechMotorResultsSectionTitle': 'Speech-Motor Test Results',
   'noPhonationResultsYet': 'No phonation results yet.',
-  'motorResultsNotAvailableDesc': 'Not available yet - this assessment is still being built.',
+  'motorResultsNotAvailableDesc':
+      'Not available yet - this assessment is still being built.',
   'motorUsePlaceholderButton': 'Use Placeholder Score',
-  'motorUsePlaceholderNote': 'Placeholder value - Component 3 (Speech-Motor) is still being built.',
+  'motorUsePlaceholderNote':
+      'Placeholder value - Component 3 (Speech-Motor) is still being built.',
   'vowelTaskFullLabel': 'Vowel Task (Sustained "aaaa")',
   'phraseTaskFullLabel': 'Phrase Task (Read-Aloud)',
   'phraseTaskNotRun': 'Phrase task not run (vowel-only mode).',
@@ -218,17 +224,16 @@ const Map<String, String> enEnStrings = {
 
   'liveMicTestTitle': 'Live Mic Test',
   'notAvailableYetTitle': 'Not available yet',
-  'liveMicNotAvailableDesc': 'This assessment is a different component and is still being built.',
+  'liveMicNotAvailableDesc':
+      'This assessment is a different component and is still being built.',
   'motorNotAvailableDesc': 'This assessment is still being built.',
 
   'skipButton': 'Skip',
   'voiceHealthAnalysisTitle': 'Voice Health Analysis',
-  'voiceHealthAnalysisDesc':
-      'Analyze your speech acoustic features and detect subtle vocal patterns with precision.',
+  'voiceHealthAnalysisDesc': 'Analyze your speech acoustic features and detect subtle vocal patterns with precision.',
   'nextButton': 'Next',
   'aiPoweredInsightsTitle': 'AI-Powered Insights',
-  'aiPoweredInsightsDesc':
-      'Track clinical voice biomarkers, speech stability, and receive intelligent diagnostic health summaries.',
+  'aiPoweredInsightsDesc': 'Track clinical voice biomarkers, speech stability, and receive intelligent diagnostic health summaries.',
   'logInButton': 'Log In',
   'createNewAccountButton': 'Create New Account',
 
