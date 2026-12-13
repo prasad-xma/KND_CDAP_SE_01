@@ -5,7 +5,39 @@ import 'package:http/http.dart' as http;
 
 import '../models/phonation_result.dart';
 
+/// The server could not find 2 s of steady "aaa" in the take
+/// (422 with X-Phonation-Error: vowel_too_short). [message] is user-facing.
+class VowelTooShortException implements Exception {
+  final String message;
+  const VowelTooShortException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// The server found no voice at all in the take
+/// (422 with X-Phonation-Error: no_voice). [message] is user-facing.
+class NoVoiceException implements Exception {
+  final String message;
+  const NoVoiceException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 class PhonationApiService {
+  /// After this many takes in a row where "aaa" could not be held long enough
+  /// (or no voice was heard at all), the screens stop asking for retries and
+  /// report it instead: being unable to sustain a vowel is itself something a
+  /// clinician should look at, and silently withholding a result would hide
+  /// exactly the people who most need one.
+  static const int maxShortVowelAttempts = 3;
+  static const int maxNoVoiceAttempts = 3;
+
+  /// Component 1's gate reason code for a take with no voice in it; counted
+  /// the same as this server's no_voice error.
+  static const String noVoiceReason = 'no_voice';
+
   // Laptop address. Default works for Chrome/desktop on the same machine.
   // On a phone: flutter run --dart-define=API_HOST=<laptop-wifi-ip>
   static const String _host = String.fromEnvironment('API_HOST', defaultValue: '127.0.0.1');
@@ -104,6 +136,26 @@ class PhonationApiService {
 
     final response = await http.Response.fromStream(streamed);
 
+    // 422 = the recording itself was unusable (e.g. "aaa" held < 2 s, no voice).
+    // Its "detail" is written for the user, so show just that.
+    if (response.statusCode == 422) {
+      String? detail;
+      try {
+        final body = jsonDecode(response.body);
+        if (body is Map && body['detail'] is String) detail = body['detail'] as String;
+      } on FormatException {
+        detail = null;
+      }
+      if (response.headers['x-phonation-error'] == 'no_voice') {
+        throw NoVoiceException(detail ?? 'No voice was detected in the recording.');
+      }
+      if (response.headers['x-phonation-error'] == 'vowel_too_short') {
+        throw VowelTooShortException(
+          detail ?? 'The "aaa" sound was too short. Please hold it steadily until the recording stops.',
+        );
+      }
+      throw Exception(detail ?? 'The recording could not be analysed. Please record again.');
+    }
     if (response.statusCode != 200) {
       throw Exception('Server error (${response.statusCode}): ${response.body}');
     }
