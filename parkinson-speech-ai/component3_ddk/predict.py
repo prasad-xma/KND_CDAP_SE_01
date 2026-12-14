@@ -23,8 +23,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = (
     REPO_ROOT
     / "models"
-    / "component3_ddk_mobile_recorded"
-    / "component3_ddk_mobile_rf.joblib"
+    / "component3_ddk_final_mobile_experiment"
+    / "component3_ddk_filtered_mobile.joblib"
 )
 PERSONAL_DDK_DIR = REPO_ROOT / "data" / "personal_ddk"
 DEFAULT_AUDIO_PATHS = (
