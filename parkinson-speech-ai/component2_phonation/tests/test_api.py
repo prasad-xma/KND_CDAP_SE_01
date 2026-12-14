@@ -42,11 +42,11 @@ def test_health_ok(client):
     assert body["model_found"] is True
 
 
-def test_vowel_segment_mode_returns_phone_only(client):
+def test_vowel_segment_mode_returns_phone_only_preprocessed(client):
     response = _post_single(client, _wav_bytes(make_vowel()), extract_vowel_segment=True)
     assert response.status_code == 200
     body = response.json()
-    assert body["model_used"] == "phone_only"
+    assert body["model_used"] == "phone_only_preprocessed"
     assert body["extraction_used"] is True
     assert body["prediction"] in ("PD", "HC")
     assert body["probability_pd"] + body["probability_hc"] == pytest.approx(1.0, abs=1e-6)
@@ -74,6 +74,26 @@ def test_silence_with_extraction_422(client):
     assert "No sustained vowel-like segment" in response.json()["detail"]
 
 
+def test_short_vowel_422_carries_error_code(client):
+    y = np.concatenate([make_silence(1.0), make_vowel(duration_s=1.2), make_silence(1.0)])
+    response = _post_single(client, _wav_bytes(y), extract_vowel_segment=True)
+    assert response.status_code == 422
+    assert "held for only" in response.json()["detail"]
+    assert response.headers[api.ERROR_CODE_HEADER] == api.VOWEL_TOO_SHORT_CODE
+
+
+def test_silence_carries_no_voice_code(client):
+    response = _post_single(client, _wav_bytes(make_silence()), extract_vowel_segment=True)
+    assert response.status_code == 422
+    assert response.headers[api.ERROR_CODE_HEADER] == api.NO_VOICE_CODE
+
+
+def test_silence_without_extraction_carries_no_voice_code(client):
+    response = _post_single(client, _wav_bytes(make_silence()), extract_vowel_segment=False)
+    assert response.status_code == 422
+    assert response.headers[api.ERROR_CODE_HEADER] == api.NO_VOICE_CODE
+
+
 def test_silence_without_extraction_422(client):
     response = _post_single(client, _wav_bytes(make_silence()), extract_vowel_segment=False)
     assert response.status_code == 422
@@ -90,7 +110,7 @@ def test_m4a_upload(client, tmp_path):
     )
     response = _post_single(client, m4a_path.read_bytes(), filename="phone.m4a", extract_vowel_segment=True)
     assert response.status_code == 200
-    assert response.json()["model_used"] == "phone_only"
+    assert response.json()["model_used"] == "phone_only_preprocessed"
 
 
 def test_upload_temp_files_removed(client, tmp_path, monkeypatch):
@@ -127,5 +147,5 @@ def test_dual_fuses_vowel_and_phrase_results(client):
     body = response.json()
     expected = (body["vowel_task"]["probability_pd"] + body["phrase_task"]["probability_pd"]) / 2
     assert body["probability_pd"] == pytest.approx(expected, abs=1e-9)
-    assert body["vowel_task"]["model_used"] == "phone_only"
+    assert body["vowel_task"]["model_used"] == "phone_only_preprocessed"
     assert body["phrase_task"]["model_used"] == "readtext"
