@@ -60,6 +60,47 @@ class VoiceCheckResult {
   }
 }
 
+/// Result of POST /quality/room_check (room_check.py): a short clip of the room,
+/// recorded while the user stays silent, before the take.
+class RoomCheckResult {
+  /// 'PASS' or 'FAIL'.
+  final String decision;
+
+  /// 'quiet', 'room_sound' (TV / music / talking), 'room_noisy' (fan) or 'too_short'.
+  final String reason;
+  final String userMessage;
+
+  /// Null when the clip was too short to measure.
+  final double? speechBandContrastDb;
+  final double? levelDbfs;
+
+  /// The limits it was compared against.
+  final double? minSpeechBandContrastDb;
+  final double? maxLevelDbfs;
+
+  const RoomCheckResult({
+    required this.decision,
+    required this.reason,
+    required this.userMessage,
+    this.speechBandContrastDb,
+    this.levelDbfs,
+    this.minSpeechBandContrastDb,
+    this.maxLevelDbfs,
+  });
+
+  factory RoomCheckResult.fromJson(Map<String, dynamic> json) => RoomCheckResult(
+        decision: json['decision'] as String? ?? QualityReport.fail,
+        reason: json['reason'] as String? ?? '',
+        userMessage: json['user_message'] as String? ?? 'Please check the room again.',
+        speechBandContrastDb: _num(json['speech_band_contrast_db']),
+        levelDbfs: _num(json['level_dbfs']),
+        minSpeechBandContrastDb: _num(json['min_speech_band_contrast_db']),
+        maxLevelDbfs: _num(json['max_level_dbfs']),
+      );
+
+  bool get passed => decision == QualityReport.pass;
+}
+
 class QualityReport {
   static const String pass = 'PASS';
   static const String fail = 'FAIL';

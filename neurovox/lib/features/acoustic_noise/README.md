@@ -5,11 +5,11 @@ passes through before it reaches Component 2 (phonation) or Component 3 (DDK).
 
 ### Files
 - `quality_gate.dart`: `QualityGate.check(...)`, the single entry point other screens call
-- `services/quality_gate_api_service.dart`: HTTP client (port 8001): `check(...)` for `POST /quality/check` (bytes on web, file path elsewhere), `fetchThresholds()`, `plotUrl(...)`; `GateServerException` when the server can't be reached
+- `services/quality_gate_api_service.dart`: HTTP client (port 8001): `check(...)` for `POST /quality/check` (bytes on web, file path elsewhere), `roomCheck(...)` for `POST /quality/room_check` (and `check(...)` can send the room clip as `room_audio`), `fetchThresholds()`, `plotUrl(...)`; `GateServerException` when the server can't be reached
 - `gate_colors.dart`: `GateColors`, the dark palette both screens use
-- `models/quality_report.dart`: `QualityReport` (report.json: decision, score, message, plus the measured quality, voice check and biomarker changes), `GateThresholds` (from `GET /health`), `QualityTask`, `QualityGateRejected`
-- `take_recorder.dart`: `TakeRecorder`, one 5 s take with the 5 -> 0 countdown (stops at 4.8 s), shared by both screens below
-- `live_gate_check_screen.dart`: Home's **Live Mic Test** tile. Record one take and see the gate's decision, each check against its threshold, what enhancement did, and the waveform/spectrogram plots (`GET /quality/plots/<clip_id>/<name>`). Gate only, no Component 2/3.
+- `models/quality_report.dart`: `QualityReport` (report.json: decision, score, message, plus the measured quality, voice check and biomarker changes), `GateThresholds` (from `GET /health`), `QualityTask`, `QualityGateRejected`, `RoomCheckResult` (room check: decision, reason, message, contrast and level vs their limits)
+- `take_recorder.dart`: `TakeRecorder`, one 5 s take with the 5 -> 0 countdown (stops at 4.8 s), shared by both screens below; the room check uses it with a 3 -> 0 countdown (stops at 2.8 s)
+- `live_gate_check_screen.dart`: Home's **Live Mic Test** tile. **Room check** first (button: 3 s with the user silent; says whether a TV, music, people talking or a fan can be heard, with contrast and level vs their limits). The latest room clip is sent with each take: the gate uses it as the noise sample (measurement SNR, gentle noise reduction when the SNR is below 15 dB). Then record one take and see the gate's decision, each check against its threshold, what enhancement did, and the waveform/spectrogram plots (`GET /quality/plots/<clip_id>/<name>`). Gate only, no Component 2/3.
 
 ### Run
 ```

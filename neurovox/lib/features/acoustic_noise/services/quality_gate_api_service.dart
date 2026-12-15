@@ -34,20 +34,25 @@ class QualityGateApiService {
   static const Duration _timeout = Duration(seconds: 60);
 
   /// Checks one take: [bytes] on Flutter web (where `record` gives a blob URL),
-  /// [filePath] on Android / iOS / desktop. Returns the report for PASS and FAIL
-  /// alike; throws [QualityGateRejected] only if the audio could not be decoded.
+  /// [filePath] on Android / iOS / desktop. Optionally the room check clip recorded
+  /// just before ([roomBytes] / [roomFilePath]): the gate uses it as the noise sample.
+  /// Returns the report for PASS and FAIL alike; throws [QualityGateRejected] only
+  /// if the audio could not be decoded.
   static Future<QualityReport> check({
     required QualityTask task,
     String? filePath,
     List<int>? bytes,
     String filename = 'recording.wav',
+    String? roomFilePath,
+    List<int>? roomBytes,
   }) async {
     assert(filePath != null || bytes != null, 'Give either filePath or bytes');
     final request = http.MultipartRequest('POST', Uri.parse('$baseUrl/quality/check'))
       ..fields['task'] = task.apiValue
-      ..files.add(bytes != null
-          ? http.MultipartFile.fromBytes('audio', bytes, filename: filename)
-          : await http.MultipartFile.fromPath('audio', filePath!));
+      ..files.add(await _audioPart('audio', filePath, bytes, filename));
+    if (roomFilePath != null || roomBytes != null) {
+      request.files.add(await _audioPart('room_audio', roomFilePath, roomBytes, 'room.wav'));
+    }
     final response = await _reach(() async => http.Response.fromStream(await request.send().timeout(_timeout)));
 
     // A rejected recording is NOT an HTTP error: the server returns 200 with
@@ -63,6 +68,27 @@ class QualityGateApiService {
     return QualityReport.fromJson(_json(response));
   }
 
+  /// Checks a short clip of the room recorded while the user stays silent
+  /// (POST /quality/room_check). [bytes] on web, [filePath] elsewhere.
+  static Future<RoomCheckResult> roomCheck({
+    String? filePath,
+    List<int>? bytes,
+    String filename = 'room.wav',
+  }) async {
+    assert(filePath != null || bytes != null, 'Give either filePath or bytes');
+    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl/quality/room_check'))
+      ..files.add(await _audioPart('audio', filePath, bytes, filename));
+    final response = await _reach(() async => http.Response.fromStream(await request.send().timeout(_timeout)));
+    if (response.statusCode == 422) {
+      return const RoomCheckResult(
+        decision: QualityReport.fail,
+        reason: 'unreadable_audio',
+        userMessage: 'The room check could not be read. Please check the room again.',
+      );
+    }
+    return RoomCheckResult.fromJson(_json(response));
+  }
+
   /// The gate's thresholds and settings (GET /health), for showing next to measured values.
   static Future<GateThresholds> fetchThresholds() async {
     final response = await _reach(
@@ -72,6 +98,12 @@ class QualityGateApiService {
 
   /// URL of a plot the gate saved for a checked clip: 'waveform.png' or 'spectrogram.png'.
   static String plotUrl(String clipId, String name) => '$baseUrl/quality/plots/$clipId/$name';
+
+  /// One audio file field: bytes on web, a file path elsewhere.
+  static Future<http.MultipartFile> _audioPart(String field, String? filePath, List<int>? bytes, String filename) async =>
+      bytes != null
+          ? http.MultipartFile.fromBytes(field, bytes, filename: filename)
+          : await http.MultipartFile.fromPath(field, filePath!);
 
   /// Runs one request, turning "server not running / not reachable" into a clear message.
   static Future<http.Response> _reach(Future<http.Response> Function() call) async {

@@ -1,6 +1,7 @@
 // Component 1 - Live Mic Test: "Audio Quality Check".
 //
 // Shows what the quality gate does with one take, on its own (no Component 2/3):
+//   room check (3 s, user silent: TV / music / talking / fan?) -> PASS or what to fix
 //   pick a task -> record 5 s -> decision + score + message
 //   -> how the gate decided (each check vs its threshold)
 //   -> what enhancement did (forwarded audio, biomarker change vs tolerance)
@@ -19,7 +20,7 @@ import 'models/quality_report.dart';
 import 'services/quality_gate_api_service.dart';
 import 'take_recorder.dart';
 
-enum _Phase { idle, recording, checking }
+enum _Phase { idle, recording, checking, roomRecording, roomChecking }
 
 /// One row of "How the gate decided".
 class _Check {
@@ -54,6 +55,16 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
   String? _error;
   final List<QualityReport> _history = [];
 
+  RoomCheckResult? _room;
+  String? _roomError;
+  int _roomRemaining = roomCheckSeconds;
+
+  /// The latest room check clip; sent with each take as the gate's noise sample.
+  RecordedTake? _roomClip;
+
+  /// The microphone is open (a take or a room check), so the level meter is live.
+  bool get _micOpen => _phase == _Phase.recording || _phase == _Phase.roomRecording;
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +75,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
   void dispose() {
     _levelSub?.cancel();
     _takeRecorder.dispose();
+    TakeRecorder.deleteFile(_roomClip?.filePath);
     super.dispose();
   }
 
@@ -99,21 +111,31 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
       setState(() => _error = e.toString());
       return;
     }
+    _startLevelMeter(_Phase.recording);
+  }
+
+  /// The microphone is open: show its live level, and switch to [phase].
+  void _startLevelMeter(_Phase phase) {
     _levelSub?.cancel();
     _levelSub = _takeRecorder.levels().listen((db) {
       if (mounted) setState(() => _levelDbfs = db);
     });
-    setState(() => _phase = _Phase.recording);
+    setState(() => _phase = phase);
+  }
+
+  /// The microphone is closing: stop the level meter, and switch to [phase].
+  Future<void> _stopLevelMeter(_Phase phase) async {
+    await _levelSub?.cancel();
+    _levelSub = null;
+    setState(() {
+      _phase = phase;
+      _levelDbfs = -160;
+    });
   }
 
   Future<void> _stopAndCheck() async {
     if (_phase != _Phase.recording) return;
-    await _levelSub?.cancel();
-    _levelSub = null;
-    setState(() {
-      _phase = _Phase.checking;
-      _levelDbfs = -160;
-    });
+    await _stopLevelMeter(_Phase.checking);
 
     String? filePath;
     try {
@@ -124,6 +146,8 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         filePath: take.filePath,
         bytes: take.bytes,
         filename: 'live_${_task.apiValue}.wav',
+        roomFilePath: _roomClip?.filePath,
+        roomBytes: _roomClip?.bytes,
       );
       if (!mounted) return;
       setState(() {
@@ -138,6 +162,52 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
       if (mounted) setState(() => _error = e.toString());
     } finally {
       await TakeRecorder.deleteFile(filePath);
+      if (mounted) setState(() => _phase = _Phase.idle);
+    }
+  }
+
+  // ------------------------------------------------------------ room check
+
+  Future<void> _startRoomCheck() async {
+    setState(() {
+      _room = null;
+      _roomError = null;
+      _roomRemaining = roomCheckSeconds;
+    });
+    try {
+      await _takeRecorder.start(
+        name: 'room_check',
+        seconds: roomCheckSeconds,
+        stopAtMs: roomCheckStopAtMs,
+        onTick: (left) {
+          if (mounted) setState(() => _roomRemaining = left);
+        },
+        onTimeUp: _stopRoomCheck,
+      );
+    } catch (e) {
+      setState(() => _roomError = e.toString());
+      return;
+    }
+    _startLevelMeter(_Phase.roomRecording);
+  }
+
+  Future<void> _stopRoomCheck() async {
+    if (_phase != _Phase.roomRecording) return;
+    await _stopLevelMeter(_Phase.roomChecking);
+
+    try {
+      final clip = await _takeRecorder.stop();
+      // Keep this clip (replacing the previous one): it goes with each take as the noise sample.
+      await TakeRecorder.deleteFile(_roomClip?.filePath);
+      _roomClip = clip;
+      final result = await QualityGateApiService.roomCheck(
+        filePath: clip.filePath,
+        bytes: clip.bytes,
+      );
+      if (mounted) setState(() => _room = result);
+    } catch (e) {
+      if (mounted) setState(() => _roomError = e.toString());
+    } finally {
       if (mounted) setState(() => _phase = _Phase.idle);
     }
   }
@@ -159,6 +229,8 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
             _serverStatus(),
+            const SizedBox(height: 12),
+            _roomCard(),
             const SizedBox(height: 12),
             _recorderCard(),
             if (_error != null) ...[
@@ -253,6 +325,8 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
                   style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: GateColors.textPrimary)),
               _Phase.checking => const SizedBox(
                   width: 36, height: 36, child: CircularProgressIndicator(color: GateColors.accent, strokeWidth: 3)),
+              _Phase.roomRecording || _Phase.roomChecking =>
+                const Icon(Icons.mic_rounded, size: 44, color: GateColors.textFaint),
             },
           ),
         ),
@@ -262,6 +336,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             _Phase.idle => 'Tap to record $takeSeconds s',
             _Phase.recording => 'Recording...',
             _Phase.checking => 'Checking quality...',
+            _Phase.roomRecording || _Phase.roomChecking => 'Checking the room first...',
           },
           style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
         ),
@@ -269,6 +344,74 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         _levelMeter(),
       ]),
     );
+  }
+
+  /// Room check: record [roomCheckSeconds] s with the user silent, then show
+  /// whether the room is quiet, or what to turn off / where to move.
+  Widget _roomCard() {
+    final bool idle = _phase == _Phase.idle;
+    final String buttonText = switch (_phase) {
+      _Phase.roomRecording => 'Stay silent... $_roomRemaining',
+      _Phase.roomChecking => 'Checking...',
+      _ => 'Check the room',
+    };
+    final RoomCheckResult? r = _room;
+
+    return _card(
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.hearing_rounded, size: 20, color: GateColors.textSecondary),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text('Room check',
+                style: TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
+          ),
+          FilledButton(
+            onPressed: idle ? _startRoomCheck : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: GateColors.accent,
+              foregroundColor: GateColors.bg,
+              disabledBackgroundColor: GateColors.surfaceRaised,
+              disabledForegroundColor: GateColors.textSecondary,
+            ),
+            child: Text(buttonText),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        const Text(
+          'Before recording, stay silent for $roomCheckSeconds s. We listen for a TV, music, '
+          'people talking or a fan.',
+          style: TextStyle(color: GateColors.textSecondary, fontSize: 13),
+        ),
+        if (_roomError != null) ...[
+          const SizedBox(height: 12),
+          _messageCard(_roomError!, GateColors.danger, Icons.error_outline_rounded),
+        ],
+        if (r != null) ...[
+          const SizedBox(height: 12),
+          _messageCard(
+            r.userMessage,
+            r.passed ? GateColors.accent : GateColors.danger,
+            r.passed ? Icons.check_circle_rounded : Icons.volume_up_rounded,
+          ),
+          const SizedBox(height: 6),
+          Text(_roomDetails(r), style: const TextStyle(color: GateColors.textFaint, fontSize: 12)),
+        ],
+      ]),
+    );
+  }
+
+  String _roomDetails(RoomCheckResult r) {
+    final parts = <String>['${r.decision} · reason: ${r.reason}'];
+    if (r.speechBandContrastDb != null) {
+      parts.add('contrast ${r.speechBandContrastDb!.toStringAsFixed(1)} dB'
+          '${r.minSpeechBandContrastDb != null ? ' (sound if ≥ ${r.minSpeechBandContrastDb!.toStringAsFixed(0)})' : ''}');
+    }
+    if (r.levelDbfs != null) {
+      parts.add('level ${r.levelDbfs!.toStringAsFixed(0)} dBFS'
+          '${r.maxLevelDbfs != null ? ' (noisy if ≥ ${r.maxLevelDbfs!.toStringAsFixed(0)})' : ''}');
+    }
+    return parts.join('  ·  ');
   }
 
   /// Live microphone level, -60 dBFS (empty) to 0 dBFS (full).
@@ -282,7 +425,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            value: _phase == _Phase.recording ? fraction : 0,
+            value: _micOpen ? fraction : 0,
             minHeight: 8,
             backgroundColor: GateColors.surfaceRaised,
             valueColor: AlwaysStoppedAnimation(color),
@@ -293,7 +436,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
       SizedBox(
         width: 70,
         child: Text(
-          _phase == _Phase.recording ? '${_levelDbfs.toStringAsFixed(0)} dBFS' : '-- dBFS',
+          _micOpen ? '${_levelDbfs.toStringAsFixed(0)} dBFS' : '-- dBFS',
           textAlign: TextAlign.right,
           style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
         ),
