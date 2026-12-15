@@ -1,0 +1,5 @@
+filename,recording_pair,task,extension,container,codec,ffmpeg_stream_sample_rate_hz,source_channels,legacy_decoder_path,legacy_analysis_sample_rate_hz,standard_analysis_sample_rate_hz,clinical_label,sha256
+DDK001-pa.wav,Original,PA,.wav,ogg,opus,48000,1,direct soundfile/libsndfile via librosa,16000,44100,Unverified,fc56792a6da7741475bf46bc0b53a778d2efb8bedf316c2cc9ba861dd32e2ff9
+DDK001-ta.wav,Original,TA,.wav,ogg,opus,48000,1,direct soundfile/libsndfile via librosa,16000,44100,Unverified,d5f4420066edc2b918a7b2d6ad73bde0c55b0b514b5b08a03792f838782d8dd8
+DDK_my_PA.m4a,Physical phone,PA,.m4a,"mov,mp4,m4a,3gp,3g2,mj2",aac (LC) (mp4a / 0x6134706D),48000,1,FFmpeg temporary WAV then soundfile/libsndfile via librosa,44100,44100,Unverified,793aa0623cb678ead51074639e590504763e6ed9f5146cad847dccdb4666891f
+DDK_my_TA.m4a,Physical phone,TA,.m4a,"mov,mp4,m4a,3gp,3g2,mj2",aac (LC) (mp4a / 0x6134706D),48000,1,FFmpeg temporary WAV then soundfile/libsndfile via librosa,44100,44100,Unverified,bc1b1523ba6038a6113d8970899348509c476e3ff70d5b3b59eb0e0a244f48bf

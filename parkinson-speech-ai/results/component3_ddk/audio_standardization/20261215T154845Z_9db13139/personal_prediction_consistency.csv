@@ -1,0 +1,7 @@
+model,preprocessing,original_PA_vs_TA_agree,phone_PA_vs_TA_agree,original_vs_phone_PA_agree,original_vs_phone_TA_agree,clips_changing_class_after_standardization,mean_absolute_pd_score_change
+Production 12-feature RF,Legacy,True,True,True,True,0,0.152
+Production 12-feature RF,Standardized,True,True,True,True,0,0.152
+Enhanced 15-feature RF,Legacy,True,True,True,True,0,0.11549999999999999
+Enhanced 15-feature RF,Standardized,True,True,True,True,0,0.11549999999999999
+Tuned 12-feature RBF SVM,Legacy,True,True,True,True,2,0.22382433238448599
+Tuned 12-feature RBF SVM,Standardized,True,True,False,False,2,0.22382433238448599

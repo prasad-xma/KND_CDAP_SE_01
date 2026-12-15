@@ -1,0 +1,193 @@
+model,filename,legacy_pd_score,standardized_pd_score,absolute_score_difference,within_score_tolerance,legacy_class,standardized_class,class_changed
+Production 12-feature RF,HC_D1_001.m4a,0.0,0.0,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_002.m4a,0.136,0.136,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_003.m4a,0.054,0.054,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_004.m4a,0.058,0.058,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_006.m4a,0.064,0.064,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_008.m4a,0.13,0.13,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_009.m4a,0.01,0.01,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_011.m4a,0.05,0.05,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_012.m4a,0.018,0.018,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_015.m4a,0.006,0.006,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_016.m4a,0.146,0.146,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_019.m4a,0.016,0.016,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_020.m4a,0.026,0.026,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_021.m4a,0.092,0.092,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D1_14.m4a,0.194,0.194,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_001.m4a,0.002,0.002,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_002.m4a,0.154,0.154,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_003.m4a,0.108,0.108,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_004.m4a,0.032,0.032,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_005.m4a,0.092,0.092,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_008.m4a,0.0,0.0,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_009.m4a,0.012,0.012,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_011.m4a,0.01,0.01,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_015.m4a,0.0,0.0,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_016.m4a,0.066,0.066,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_018.m4a,0.012,0.012,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_020.m4a,0.016,0.016,0.0,True,HC,HC,False
+Production 12-feature RF,HC_D2_021.m4a,0.09,0.09,0.0,True,HC,HC,False
+Production 12-feature RF,PD_D1_001.m4a,0.948,0.948,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_002.m4a,0.728,0.728,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_003.m4a,0.972,0.972,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_004.m4a,0.684,0.684,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_005.m4a,0.988,0.988,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_006.m4a,0.966,0.966,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_007.m4a,0.998,0.998,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_008.m4a,0.862,0.862,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_009.m4a,0.986,0.986,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_010.m4a,0.972,0.972,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_011.m4a,1.0,1.0,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_012.m4a,0.892,0.892,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_013.m4a,0.99,0.99,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_014.m4a,0.966,0.966,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_015.m4a,1.0,1.0,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_017.m4a,0.846,0.846,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_018.m4a,0.992,0.992,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_019.m4a,0.97,0.97,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_020.m4a,0.98,0.98,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D1_16.m4a,0.848,0.848,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_001.m4a,0.926,0.926,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_003.m4a,0.946,0.946,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_005.m4a,0.976,0.976,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_006.m4a,0.998,0.998,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_007.m4a,0.994,0.994,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_008.m4a,0.896,0.896,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_009.m4a,0.98,0.98,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_011.m4a,0.98,0.98,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_012.m4a,0.724,0.724,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_013.m4a,0.978,0.978,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_014.m4a,0.974,0.974,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_015.m4a,0.99,0.99,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_016.m4a,0.982,0.982,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_017.m4a,0.992,0.992,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_019.m4a,0.91,0.91,0.0,True,PD,PD,False
+Production 12-feature RF,PD_D2_020.m4a,0.988,0.988,0.0,True,PD,PD,False
+Enhanced 15-feature RF,HC_D1_001.m4a,0.0,0.0,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_002.m4a,0.088,0.088,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_003.m4a,0.074,0.074,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_004.m4a,0.054,0.054,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_006.m4a,0.066,0.066,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_008.m4a,0.104,0.104,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_009.m4a,0.01,0.01,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_011.m4a,0.034,0.034,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_012.m4a,0.026,0.026,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_015.m4a,0.004,0.004,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_016.m4a,0.15,0.15,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_019.m4a,0.018,0.018,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_020.m4a,0.05,0.05,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_021.m4a,0.112,0.112,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D1_14.m4a,0.222,0.222,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_001.m4a,0.0,0.0,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_002.m4a,0.132,0.132,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_003.m4a,0.15,0.15,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_004.m4a,0.022,0.022,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_005.m4a,0.098,0.098,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_008.m4a,0.004,0.004,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_009.m4a,0.006,0.006,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_011.m4a,0.016,0.016,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_015.m4a,0.002,0.002,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_016.m4a,0.072,0.072,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_018.m4a,0.014,0.014,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_020.m4a,0.022,0.022,0.0,True,HC,HC,False
+Enhanced 15-feature RF,HC_D2_021.m4a,0.144,0.144,0.0,True,HC,HC,False
+Enhanced 15-feature RF,PD_D1_001.m4a,0.964,0.964,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_002.m4a,0.752,0.752,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_003.m4a,0.958,0.958,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_004.m4a,0.676,0.676,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_005.m4a,0.988,0.988,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_006.m4a,0.976,0.976,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_007.m4a,1.0,1.0,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_008.m4a,0.884,0.884,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_009.m4a,0.988,0.988,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_010.m4a,0.97,0.97,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_011.m4a,0.998,0.998,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_012.m4a,0.894,0.894,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_013.m4a,0.992,0.992,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_014.m4a,0.97,0.97,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_015.m4a,0.998,0.998,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_017.m4a,0.824,0.824,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_018.m4a,0.98,0.98,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_019.m4a,0.938,0.938,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_020.m4a,0.978,0.978,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D1_16.m4a,0.862,0.862,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_001.m4a,0.914,0.914,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_003.m4a,0.92,0.92,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_005.m4a,0.972,0.972,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_006.m4a,0.994,0.994,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_007.m4a,1.0,1.0,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_008.m4a,0.906,0.906,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_009.m4a,0.988,0.988,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_011.m4a,0.992,0.992,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_012.m4a,0.718,0.718,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_013.m4a,0.986,0.986,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_014.m4a,0.978,0.978,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_015.m4a,0.978,0.978,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_016.m4a,0.984,0.984,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_017.m4a,0.986,0.986,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_019.m4a,0.89,0.89,0.0,True,PD,PD,False
+Enhanced 15-feature RF,PD_D2_020.m4a,0.976,0.976,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,HC_D1_001.m4a,0.004878849954605702,0.004878849954605702,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_002.m4a,0.14156520887829813,0.14156520887829813,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_003.m4a,0.08248083582906268,0.08248083582906268,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_004.m4a,0.010845978063348673,0.010845978063348673,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_006.m4a,0.03881121904518507,0.03881121904518507,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_008.m4a,0.04082432998481732,0.04082432998481732,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_009.m4a,0.013860233401228082,0.013860233401228082,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_011.m4a,0.008284958320029947,0.008284958320029947,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_012.m4a,0.014960648373121237,0.014960648373121237,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_015.m4a,0.005638950831087369,0.005638950831087369,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_016.m4a,0.4994557857170491,0.4994557857170491,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_019.m4a,0.01783021613673639,0.01783021613673639,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_020.m4a,0.016173773886462187,0.016173773886462187,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_021.m4a,0.32153258004907076,0.32153258004907076,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D1_14.m4a,0.2812862224453866,0.2812862224453866,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_001.m4a,0.0042017516401375785,0.0042017516401375785,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_002.m4a,0.3276134624489559,0.3276134624489559,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_003.m4a,0.11000652123235415,0.11000652123235415,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_004.m4a,0.009185417800616798,0.009185417800616798,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_005.m4a,0.09059850038002404,0.09059850038002404,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_008.m4a,0.0056299817480846125,0.0056299817480846125,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_009.m4a,0.028649702479081943,0.028649702479081943,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_011.m4a,0.003734369155823279,0.003734369155823279,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_015.m4a,0.004585519461409716,0.004585519461409716,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_016.m4a,0.024657302753725626,0.024657302753725626,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_018.m4a,0.00846029471786145,0.00846029471786145,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_020.m4a,0.030975865313905757,0.030975865313905757,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,HC_D2_021.m4a,0.16424933912875198,0.16424933912875198,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,PD_D1_001.m4a,0.9942825204183404,0.9942825204183404,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_002.m4a,0.46393986436179585,0.46393986436179585,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,PD_D1_003.m4a,0.991283785525856,0.991283785525856,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_004.m4a,0.40547343361127763,0.40547343361127763,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,PD_D1_005.m4a,0.9961397937752953,0.9961397937752953,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_006.m4a,0.996332788672489,0.996332788672489,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_007.m4a,0.996949744595312,0.996949744595312,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_008.m4a,0.7914555565820682,0.7914555565820682,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_009.m4a,0.986278025760038,0.986278025760038,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_010.m4a,0.9903024006094425,0.9903024006094425,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_011.m4a,0.9969431302143983,0.9969431302143983,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_012.m4a,0.9858436899527442,0.9858436899527442,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_013.m4a,0.9783451149195456,0.9783451149195456,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_014.m4a,0.9875101463327749,0.9875101463327749,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_015.m4a,0.9912929717162493,0.9912929717162493,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_017.m4a,0.9379873074624852,0.9379873074624852,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_018.m4a,0.996534823857591,0.996534823857591,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_019.m4a,0.9893629092169174,0.9893629092169174,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_020.m4a,0.9912837852741556,0.9912837852741556,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D1_16.m4a,0.9626665329159212,0.9626665329159212,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_001.m4a,0.9575548098510182,0.9575548098510182,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_003.m4a,0.9771610801855568,0.9771610801855568,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_005.m4a,0.9912870614589658,0.9912870614589658,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_006.m4a,0.9977272967597289,0.9977272967597289,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_007.m4a,0.9958337717300114,0.9958337717300114,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_008.m4a,0.9756070166885222,0.9756070166885222,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_009.m4a,0.9912848481549672,0.9912848481549672,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_011.m4a,0.9825359506441116,0.9825359506441116,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_012.m4a,0.23281767369458214,0.23281767369458214,0.0,True,HC,HC,False
+Tuned 12-feature RBF SVM,PD_D2_013.m4a,0.9912866281230638,0.9912866281230638,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_014.m4a,0.9859867211559545,0.9859867211559545,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_015.m4a,0.995966727685983,0.995966727685983,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_016.m4a,0.9912982444358707,0.9912982444358707,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_017.m4a,0.9912855411090882,0.9912855411090882,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_019.m4a,0.7970607642931873,0.7970607642931873,0.0,True,PD,PD,False
+Tuned 12-feature RBF SVM,PD_D2_020.m4a,0.9938243969524942,0.9938243969524942,0.0,True,PD,PD,False

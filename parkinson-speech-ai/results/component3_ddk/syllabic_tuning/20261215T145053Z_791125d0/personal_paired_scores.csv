@@ -1,0 +1,7 @@
+model,recording_pair,complete,PA_pd_score,TA_pd_score,mean_pd_score,combined_class,clinical_label
+Production A,Original,True,0.44,0.474,0.45699999999999996,HC,Unverified
+Production A,Physical phone,True,0.366,0.354,0.36,HC,Unverified
+Previous C,Original,True,0.36,0.416,0.388,HC,Unverified
+Previous C,Physical phone,True,0.336,0.298,0.317,HC,Unverified
+Optimized A_SVM_tuned,Original,True,0.5672743546088921,0.6519862947902327,0.6096303246995625,PD,Unverified
+Optimized A_SVM_tuned,Physical phone,True,0.7011410361352137,0.6785296774280029,0.6898353567816082,PD,Unverified

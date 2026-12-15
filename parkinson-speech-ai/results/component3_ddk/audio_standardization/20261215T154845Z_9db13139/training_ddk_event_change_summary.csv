@@ -1,0 +1,8 @@
+metric,changed_recordings,mean_abs_change,max_abs_change
+cv_ioi,0,0.0,0.0
+ddk_rate,0,0.0,0.0
+mean_ioi,0,0.0,0.0
+num_pauses,0,0.0,0.0
+onset_count,0,0.0,0.0
+pause_ratio,0,0.0,0.0
+std_ioi,0,0.0,0.0
