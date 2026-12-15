@@ -1,0 +1,4 @@
+group,algorithm,scope,n_participants,delta_balanced_accuracy,ci_low,ci_high
+C,random_forest,recording,29,0.017241379310344827,0.0,0.05357142857142857
+C,random_forest,participant,29,0.0,0.0,0.0
+C,random_forest,dual_participant,20,0.0,0.0,0.0

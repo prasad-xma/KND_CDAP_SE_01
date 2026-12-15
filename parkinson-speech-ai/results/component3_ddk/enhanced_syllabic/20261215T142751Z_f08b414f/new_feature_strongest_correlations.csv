@@ -1,0 +1,9 @@
+experimental_feature,original_feature,spearman_rho
+rhythm_acceleration,mean_ioi,0.17469387755102042
+max_pause_duration,mean_spectral_bandwidth,0.8871536318755815
+mfcc_1_std,std_spectral_centroid,0.7362244897959184
+mfcc_2_std,mean_mfcc3,-0.7254081632653061
+mfcc_3_std,mean_mfcc3,-0.8081632653061225
+mean_syllable_duration,pause_ratio,-0.45728744939271254
+syllable_duration_cv,pause_ratio,0.2228744939271255
+syllable_rms_cv,pause_ratio,0.5765182186234817

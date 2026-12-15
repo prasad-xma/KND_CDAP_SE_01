@@ -1,0 +1,6 @@
+plot,filename,scope
+segmentation_HC_D1.png,HC_D1_001.m4a,representative
+segmentation_HC_D2.png,HC_D2_001.m4a,representative
+segmentation_PD_D1.png,PD_D1_001.m4a,representative
+segmentation_PD_D2.png,PD_D2_001.m4a,representative
+segmentation_unreliable.png,HC_D1_006.m4a,unreliable example

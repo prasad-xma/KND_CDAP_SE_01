@@ -1,0 +1,5 @@
+filename,group,algorithm,pd_score,prediction,verified_label,usable_syllable_summary
+DDK001-pa.wav,A,random_forest,0.44,HC,False,True
+DDK001-pa.wav,C,random_forest,0.36,HC,False,True
+DDK001-ta.wav,A,random_forest,0.474,HC,False,True
+DDK001-ta.wav,C,random_forest,0.416,HC,False,True
