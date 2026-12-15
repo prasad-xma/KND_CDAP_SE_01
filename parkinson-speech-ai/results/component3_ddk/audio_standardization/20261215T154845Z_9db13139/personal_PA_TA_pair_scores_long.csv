@@ -1,0 +1,13 @@
+model,recording_pair,preprocessing,PA_pd_score,TA_pd_score,combined_pd_score,combined_class,PA_TA_class_agree
+Production 12-feature RF,Original,Legacy,0.44,0.474,0.45699999999999996,HC,True
+Production 12-feature RF,Original,Standardized,0.182,0.124,0.153,HC,True
+Production 12-feature RF,Physical phone,Legacy,0.366,0.354,0.36,HC,True
+Production 12-feature RF,Physical phone,Standardized,0.366,0.354,0.36,HC,True
+Enhanced 15-feature RF,Original,Legacy,0.36,0.416,0.388,HC,True
+Enhanced 15-feature RF,Original,Standardized,0.188,0.126,0.157,HC,True
+Enhanced 15-feature RF,Physical phone,Legacy,0.336,0.298,0.317,HC,True
+Enhanced 15-feature RF,Physical phone,Standardized,0.336,0.298,0.317,HC,True
+Tuned 12-feature RBF SVM,Original,Legacy,0.5672743546088921,0.6519862947902327,0.6096303246995625,PD,True
+Tuned 12-feature RBF SVM,Original,Standardized,0.2515759033290541,0.07238741653212676,0.16198165993059044,HC,True
+Tuned 12-feature RBF SVM,Physical phone,Legacy,0.7011410361352137,0.6785296774280029,0.6898353567816082,PD,True
+Tuned 12-feature RBF SVM,Physical phone,Standardized,0.7011410361352137,0.6785296774280029,0.6898353567816082,PD,True
