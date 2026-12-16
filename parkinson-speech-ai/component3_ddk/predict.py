@@ -12,12 +12,24 @@ These outputs are experimental model predictions, not medical diagnoses.
 """
 
 import argparse
+import hashlib
+from dataclasses import dataclass
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 
 import joblib
+import librosa
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
 
 from .features import FEATURE_NAMES, extract_ddk_features
+from .standardized_audio import (
+    ENHANCED_FEATURES, extract_standardized_features, legacy_wav, load_standardized,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = (
@@ -31,6 +43,96 @@ DEFAULT_AUDIO_PATHS = (
     PERSONAL_DDK_DIR / "DDK001-pa.wav",
     PERSONAL_DDK_DIR / "DDK001-ta.wav",
 )
+
+
+@dataclass(frozen=True)
+class Artifact:
+    path: Path
+    sha256: str
+    features: tuple[str, ...]
+    algorithm: str
+
+
+@dataclass(frozen=True)
+class Configuration:
+    artifact: Artifact
+    preprocessing: str
+
+
+# These identities are pinned to the saved audio standardization manifest.
+PRODUCTION = Artifact(
+    MODEL_PATH,
+    "04fa3450112e555422f837c410dfae6c396b3c9484bf59dc095670f296ac0e1b",
+    tuple(FEATURE_NAMES),
+    "Random Forest",
+)
+ENHANCED = Artifact(
+    REPO_ROOT / "models/component3_ddk_enhanced_syllabic/20261215T142751Z_f08b414f/group_C_random_forest.joblib",
+    "07ce012a662df59e7fdb39cfd5c6a6bed5f3ea23629bd0aec3d1516266ba4226",
+    tuple(ENHANCED_FEATURES),
+    "Random Forest",
+)
+TUNED = Artifact(
+    REPO_ROOT / "models/component3_ddk_syllabic_tuning/20261215T145053Z_791125d0/A_SVM_tuned.joblib",
+    "6111bffbc52df57ef5b5f21bc86eaecf35fa7491a3abeb2a4d633110404abe62",
+    tuple(FEATURE_NAMES),
+    "RBF SVM (sigmoid calibrated)",
+)
+CONFIGURATIONS = {
+    "A": Configuration(PRODUCTION, "legacy"),
+    "B": Configuration(PRODUCTION, "standardized"),
+    "C": Configuration(ENHANCED, "standardized"),
+    "D": Configuration(TUNED, "standardized"),
+}
+
+
+@lru_cache(maxsize=len(CONFIGURATIONS))
+def load_artifact(artifact: Artifact):
+    blob = artifact.path.read_bytes()
+    if hashlib.sha256(blob).hexdigest() != artifact.sha256:
+        raise ValueError(f"Unexpected model SHA-256 for {artifact.path.name}.")
+    bundle = joblib.load(BytesIO(blob))
+    model = bundle["model"]
+    if (tuple(bundle["feature_names"]) != artifact.features
+            or tuple(model.feature_names_in_) != artifact.features):
+        raise ValueError(f"Unexpected feature order for {artifact.path.name}.")
+    if list(model.classes_) != [0, 1]:
+        raise ValueError("Expected model classes 0=HC and 1=PD in that order.")
+    if artifact == TUNED:
+        if not isinstance(model, CalibratedClassifierCV) or model.method != "sigmoid":
+            raise ValueError("Expected the sigmoid calibrated SVM bundle.")
+        classifier = model.estimator.steps[-1][1]
+        if not isinstance(classifier, SVC) or classifier.kernel != "rbf":
+            raise ValueError("Expected an RBF SVM classifier.")
+    elif not isinstance(model, Pipeline) or not isinstance(model.steps[-1][1], RandomForestClassifier):
+        raise ValueError("Expected a Random Forest pipeline.")
+    return model
+
+
+def prepare_recording(audio_path: Path, configuration: Configuration):
+    """Return the exact model inputs and effective analysis rate."""
+    if configuration.preprocessing == "legacy":
+        with legacy_wav(audio_path) as wav:
+            features = extract_ddk_features(str(wav))
+            if features is None:
+                raise ValueError("Too few syllable onsets detected in the recording.")
+            return features, int(librosa.get_samplerate(str(wav)))
+    samples, rate, _ = load_standardized(audio_path)
+    features = extract_standardized_features(
+        samples, rate, include_mfcc_variability=configuration.artifact == ENHANCED,
+    )
+    return features, rate
+
+
+def predict_configured(audio_path: Path, configuration: Configuration):
+    """Score one recording with the server's selected configuration."""
+    model = load_artifact(configuration.artifact)
+    features, _ = prepare_recording(audio_path, configuration)
+    # Preserve the original classifier's decision in A, including exact ties.
+    return _score_features(
+        model, configuration.artifact.features, features,
+        legacy_decision=configuration.preprocessing == "legacy",
+    )
 
 
 def _pd_class_index(classes):
@@ -63,6 +165,19 @@ def _task_name(audio_path):
     return "unknown"
 
 
+def _score_features(model, feature_names, features, *, legacy_decision):
+    x = pd.DataFrame([features], columns=list(feature_names))
+    pd_index = _pd_class_index(model.classes_)
+    score = float(model.predict_proba(x)[0, pd_index])
+    if not 0 <= score <= 1:
+        raise ValueError("The model returned an invalid PD screening score.")
+    prediction = (
+        _class_name(model.predict(x)[0]) if legacy_decision
+        else ("PD" if score >= 0.5 else "HC")
+    )
+    return {"predicted_class": prediction, "pd_probability": score}
+
+
 def predict(audio_path, model_path=MODEL_PATH):
     """Predict one recording without fitting or modifying any artifacts."""
     model_path = Path(model_path)
@@ -86,20 +201,11 @@ def predict(audio_path, model_path=MODEL_PATH):
     if not audio_path.is_file():
         raise FileNotFoundError(f"Recording not found: {audio_path}")
 
-    features = extract_ddk_features(str(audio_path))
-    if features is None:
-        raise ValueError(f"Too few syllable onsets detected in {audio_path}")
-
-    X = pd.DataFrame([{name: features[name] for name in feature_names}], columns=feature_names)
-    prediction_value = model.predict(X)[0]
-    probabilities = model.predict_proba(X)[0]
-    pd_index = _pd_class_index(model.classes_)
-
+    features, _ = prepare_recording(audio_path, CONFIGURATIONS["A"])
     return {
         "filename": audio_path.name,
         "task": _task_name(audio_path),
-        "predicted_class": _class_name(prediction_value),
-        "pd_probability": float(probabilities[pd_index]),
+        **_score_features(model, feature_names, features, legacy_decision=True),
     }
 
 

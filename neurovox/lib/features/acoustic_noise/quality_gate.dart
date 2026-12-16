@@ -14,10 +14,10 @@ export 'models/quality_report.dart';
 class QualityGate {
   QualityGate._();
 
-  /// Master switch, on by default so every recording goes through Component 1.
-  /// To bypass it (e.g. testing one component without the port-8001 server):
-  ///   flutter run --dart-define=QUALITY_GATE=false
-  static bool enabled = const bool.fromEnvironment('QUALITY_GATE', defaultValue: true);
+  /// Master switch, off by default for local testing.
+  /// To enable the quality gate:
+  ///   flutter run --dart-define=QUALITY_GATE=true
+  static bool enabled = const bool.fromEnvironment('QUALITY_GATE', defaultValue: false);
 
   /// Gates one recording. Pass [filePath] on mobile/desktop or [bytes] on web.
   /// Returns null when the gate is disabled.

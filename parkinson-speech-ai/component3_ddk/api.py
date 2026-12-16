@@ -1,22 +1,44 @@
 """FastAPI inference API for Component 3 DDK recordings.
 
 Run from parkinson-speech-ai:
-    uvicorn component3_ddk.api:app --reload --host 0.0.0.0 --port 8002
+    python -m uvicorn component3_ddk.api:app --host 127.0.0.1 --port 8002
+
+Set DDK_MODEL_CONFIG to A, B, C, or D before starting. The default is A.
 
 (8000 = Component 2 phonation, 8001 = Component 1 quality gate.)
 """
 
+import logging
 import os
 import shutil
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
-from .predict import MODEL_PATH, predict
+from .predict import CONFIGURATIONS, load_artifact, predict_configured
+from .standardized_audio import RATE
 
-app = FastAPI(title="Component 3 - DDK Speech-Motor API")
 ALLOWED_EXTENSIONS = {".wav", ".m4a", ".mp3"}
+CONFIG_ID = os.environ.get("DDK_MODEL_CONFIG", "A").strip().upper()
+if CONFIG_ID not in CONFIGURATIONS:
+    raise ValueError("DDK_MODEL_CONFIG must be A, B, C, or D.")
+CONFIG = CONFIGURATIONS[CONFIG_ID]
+logger = logging.getLogger("uvicorn.error")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    load_artifact(CONFIG.artifact)
+    logger.info(
+        "DDK configuration %s: %s, %s preprocessing",
+        CONFIG_ID, CONFIG.artifact.path.name, CONFIG.preprocessing,
+    )
+    yield
+
+
+app = FastAPI(title="Component 3 - DDK Speech-Motor API", lifespan=lifespan)
 
 
 def _extension(upload: UploadFile) -> str:
@@ -29,40 +51,55 @@ def _extension(upload: UploadFile) -> str:
     return extension
 
 
-async def _score_upload(upload: UploadFile) -> dict:
+def _score_upload(upload: UploadFile, directory: Path, task: str) -> dict:
     extension = _extension(upload)
-    fd, temporary_path = tempfile.mkstemp(suffix=extension)
-    os.close(fd)
+    temporary_path = directory / f"{task}{extension}"
     try:
-        with open(temporary_path, "wb") as target:
+        with temporary_path.open("wb") as target:
             shutil.copyfileobj(upload.file, target)
-        result = predict(temporary_path, model_path=MODEL_PATH)
-        result["filename"] = upload.filename or result["filename"]
-        return result
-    except (OSError, ValueError, KeyError, AttributeError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    finally:
-        if os.path.exists(temporary_path):
-            os.remove(temporary_path)
+    except OSError as exc:
+        logger.exception("Could not stage the DDK upload")
+        raise HTTPException(status_code=500, detail="Could not prepare the uploaded recording.") from exc
+    try:
+        result = predict_configured(temporary_path, CONFIG)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"{task.upper()}: {exc}") from exc
+    except (OSError, RuntimeError) as exc:
+        logger.warning("Could not decode %s DDK recording", task, exc_info=True)
+        raise HTTPException(status_code=422, detail=f"{task.upper()}: could not read the recording.") from exc
+    return {
+        "filename": upload.filename or temporary_path.name,
+        "task": "D1/pa" if task == "pa" else "D2/ta",
+        **result,
+    }
 
 
 @app.get("/health")
 def health():
+    artifact = CONFIG.artifact
     return {
         "status": "ok",
         "component": "ddk",
-        "model": MODEL_PATH.name,
-        "model_found": MODEL_PATH.is_file(),
+        "model": artifact.path.name,
+        "model_found": artifact.path.is_file(),
+        "configuration": CONFIG_ID,
+        "algorithm": artifact.algorithm,
+        "model_sha256": artifact.sha256,
+        "feature_names": list(artifact.features),
+        "class_mapping": {"0": "HC", "1": "PD"},
+        "preprocessing": CONFIG.preprocessing,
+        "analysis_sample_rate_hz": RATE if CONFIG.preprocessing == "standardized" else None,
     }
 
 
 @app.post("/ddk/screen_dual")
-async def screen_dual(
+def screen_dual(
     pa_audio: UploadFile = File(...),
     ta_audio: UploadFile = File(...),
 ):
-    pa_result = await _score_upload(pa_audio)
-    ta_result = await _score_upload(ta_audio)
+    with tempfile.TemporaryDirectory(prefix="ddk-screen-") as work:
+        pa_result = _score_upload(pa_audio, Path(work), "pa")
+        ta_result = _score_upload(ta_audio, Path(work), "ta")
     mean_probability = (
         pa_result["pd_probability"] + ta_result["pd_probability"]
     ) / 2
