@@ -2,7 +2,7 @@
 # Fixed by the developer; the end user never edits this file.
 # All paths are relative to the repo root (parkinson-speech-ai/).
 
-config_version: v1.10                 # v1.10: room check clip as noise sample (gentle noise reduction below 15 dB SNR), voice_measures in report.json. v1.9: voice_check.sustained_voice (held vowels no longer "low_snr"). v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
+config_version: v1.13                 # v1.13: capture_advice ("move closer" tip below 20 dB SNR, advice only). v1.12: vowel SNR measured above the 80 Hz high-pass (laptop rumble gave -8.6 dB). v1.11: voice-activity >= 50% reject rule removed (rejected real pa-ta-ka); gate model judges the raw take (gate_judges_raw). v1.10: room check clip as noise sample (gentle noise reduction below 15 dB SNR), voice_measures in report.json. v1.9: voice_check.sustained_voice (held vowels no longer "low_snr"). v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
                                      # v1.7: task check (one steady "aaaa", not speech/gibberish) -> "wrong_task".
                                      # v1.6: labels by Component 2 answer (not placeholder feature tolerances); gate threshold tuned for <= 10% good recordings rejected.
                                      # v1.5: comp1-A on speech-band contrast (replaces reliable_db SNR/HNR rule); voice check on contrast + level.
@@ -21,7 +21,15 @@ max_duration_s: 5.0                # = the app's 5 s recording timer; takes that
 # Quality thresholds
 comp1a_pass_db: 10.0          # comp1-A (v1.5): PASS when speech-band contrast >= this. PLACEHOLDER (real voice: 11-15 dB)
 max_clipping_pct: 1.0         # max % of samples at full scale
-min_voice_activity_pct: 50.0  # PLACEHOLDER — calibrated in a later part
+# v1.11: the old "voice activity >= 50%" rule (min_voice_activity_pct) is removed. On real takes
+# it never caught silence (the user's 6 silent takes measure 96-98% "activity": room noise counts)
+# but rejected 58 of 100 real Italian PVS pa/ta takes and 1 of 44 healthy vowels as "no_voice"
+# (syllable gaps and the pause before speaking). Silence is caught by voice_check below.
+
+# v1.11: the gate model judges the RAW take, as it was trained (labels.py: raw recordings).
+# Judging the high-passed audio shifted scores (AH studio vowels: median -15.5, down to -35)
+# and wrongly failed 1 of 99 real Italian PVS vowels (clean PD voice, 25.9 raw -> 19.6).
+gate_judges_raw: true
 
 # Voice presence check (component1_robustness/voice_check.py), on the raw audio.
 # Flat speech band = nobody started/stopped speaking. PLACEHOLDERS from 13 labelled
@@ -191,3 +199,12 @@ paths:
   outputs: outputs/component1
   raw_data: data/vowel_task/raw
   component2_model: models/component2_phonation_vowel_combined_rf.joblib
+
+# Capture advice (v1.13): a "hold the phone closer / speak a little louder" tip in the
+# report when the take's SNR above the high-pass (vs the room clip, else the take's own
+# pauses) is below below_snr_db. Advice only: never changes PASS/FAIL. 20 dB: the user's
+# laptop takes measured 12-17 dB (voice about -38 dBFS above 80 Hz); the research minimum
+# for reliable voice measures is 30 dB.
+capture_advice:
+  enabled: true
+  below_snr_db: 20.0

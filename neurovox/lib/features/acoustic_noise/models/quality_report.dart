@@ -101,6 +101,30 @@ class RoomCheckResult {
   bool get passed => decision == QualityReport.pass;
 }
 
+/// "Move closer" advice (capture_advice in report.json, v1.13): the voice is quiet
+/// compared with the room noise. Advice only: it never changes PASS/FAIL.
+class CaptureAdvice {
+  /// SNR above the 80 Hz high-pass: voice vs the room check clip (else the take's pauses).
+  final double? snrDb;
+  final double? belowSnrDb;
+
+  /// true: show [message].
+  final bool advise;
+  final String? message;
+
+  const CaptureAdvice({this.snrDb, this.belowSnrDb, required this.advise, this.message});
+
+  static CaptureAdvice? fromJson(dynamic json) {
+    if (json is! Map) return null;
+    return CaptureAdvice(
+      snrDb: _num(json['snr_db']),
+      belowSnrDb: _num(json['below_snr_db']),
+      advise: json['advise'] == true,
+      message: json['message'] as String?,
+    );
+  }
+}
+
 class QualityReport {
   static const String pass = 'PASS';
   static const String fail = 'FAIL';
@@ -138,6 +162,9 @@ class QualityReport {
   /// Whether enhancement kept every biomarker within tolerance (null if not checked).
   final bool? featuresPreserved;
 
+  /// "Move closer" advice; null when not measured (no noise sample, or switched off).
+  final CaptureAdvice? captureAdvice;
+
   const QualityReport({
     required this.decision,
     required this.reason,
@@ -154,6 +181,7 @@ class QualityReport {
     this.featuresAfter = const {},
     this.featureChange = const {},
     this.featuresPreserved,
+    this.captureAdvice,
   });
 
   factory QualityReport.fromJson(Map<String, dynamic> json) {
@@ -174,10 +202,14 @@ class QualityReport {
       featuresAfter: _numMap(json['features_after']),
       featureChange: preservation is Map ? _numMap(preservation['per_feature']) : const {},
       featuresPreserved: preservation is Map ? preservation['preserved'] as bool? : null,
+      captureAdvice: CaptureAdvice.fromJson(json['capture_advice']),
     );
   }
 
   bool get passed => decision == pass;
+
+  /// The "move closer" tip to show, or null.
+  String? get adviceMessage => captureAdvice?.advise == true ? captureAdvice?.message : null;
 
   /// The quality the gate judged: the enhanced audio if enhancement kept the
   /// biomarkers, otherwise the raw audio (pipeline.py).

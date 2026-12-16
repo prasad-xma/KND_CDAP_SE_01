@@ -49,6 +49,11 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
   int _remaining = takeSeconds;
   double _levelDbfs = -160;
 
+  /// Loudest recent level (falls [_peakFallDbPerTick] per meter tick) and when the take
+  /// started: for the live "too quiet" hint.
+  double _peakDbfs = -160;
+  DateTime? _takeStartedAt;
+
   GateThresholds? _thresholds;
   String? _thresholdsError;
   QualityReport? _report;
@@ -111,14 +116,35 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
       setState(() => _error = e.toString());
       return;
     }
+    _takeStartedAt = DateTime.now();
     _startLevelMeter(_Phase.recording);
   }
+
+  /// Live hint: below this loudest-recent level the voice is clearly too quiet. The meter
+  /// counts everything the mic hears (laptop rumble too), so it only catches the obvious
+  /// cases; the accurate "move closer" advice comes from the server after the take
+  /// (capture_advice, SNR above 80 Hz).
+  static const double _quietVoiceDbfs = -45;
+  static const double _peakFallDbPerTick = 2; // 20 dB/s at one tick per 100 ms
+  static const int _hintAfterMs = 1500;       // give the user time to start
+
+  bool get _tooQuietNow =>
+      _phase == _Phase.recording &&
+      _takeStartedAt != null &&
+      DateTime.now().difference(_takeStartedAt!).inMilliseconds >= _hintAfterMs &&
+      _peakDbfs < _quietVoiceDbfs;
 
   /// The microphone is open: show its live level, and switch to [phase].
   void _startLevelMeter(_Phase phase) {
     _levelSub?.cancel();
+    _peakDbfs = -160;
     _levelSub = _takeRecorder.levels().listen((db) {
-      if (mounted) setState(() => _levelDbfs = db);
+      if (mounted) {
+        setState(() {
+          _levelDbfs = db;
+          _peakDbfs = db > _peakDbfs - _peakFallDbPerTick ? db : _peakDbfs - _peakFallDbPerTick;
+        });
+      }
     });
     setState(() => _phase = phase);
   }
@@ -240,6 +266,10 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             if (_report != null) ...[
               const SizedBox(height: 16),
               _decisionBanner(_report!),
+              if (_report!.adviceMessage != null) ...[
+                const SizedBox(height: 12),
+                _messageCard(_adviceText(_report!), GateColors.warn, Icons.record_voice_over_rounded),
+              ],
               if (_report!.clipId.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _section('How the gate decided', _checksList(_report!)),
@@ -342,6 +372,14 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         ),
         const SizedBox(height: 16),
         _levelMeter(),
+        if (_tooQuietNow) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Too quiet: move closer to the microphone or speak a little louder.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: GateColors.warn, fontSize: 13),
+          ),
+        ],
       ]),
     );
   }
@@ -399,6 +437,14 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         ],
       ]),
     );
+  }
+
+  /// The server's tip, with the measured SNR.
+  String _adviceText(QualityReport r) {
+    final a = r.captureAdvice!;
+    final snr = a.snrDb == null ? '' : ' (voice ${a.snrDb!.toStringAsFixed(0)} dB above the background noise'
+        '${a.belowSnrDb == null ? '' : '; aim for ${a.belowSnrDb!.toStringAsFixed(0)}+'})';
+    return '${r.adviceMessage}$snr';
   }
 
   String _roomDetails(RoomCheckResult r) {

@@ -77,7 +77,7 @@ def _thresholds(config: dict) -> dict:
         "min_duration_s": config["min_duration_s"],
         "max_duration_s": config["max_duration_s"],
         "max_clipping_pct": config["max_clipping_pct"],
-        "min_voice_activity_pct": config["min_voice_activity_pct"],
+        "min_voice_activity_pct": config.get("min_voice_activity_pct"),   # None: rule removed (v1.11)
         "comp1a_pass_db": config.get("comp1a_pass_db", 10.0),
         "min_speech_band_contrast_db": voice["min_speech_band_contrast_db"],
         "no_voice_max_level_dbfs": voice["no_voice_max_level_dbfs"],
@@ -111,9 +111,11 @@ def _safe_stem(filename: str | None) -> str:
 
 
 def _log_result(report: dict) -> None:
+    advice = report.get("capture_advice")
+    snr = f"  snr={advice['snr_db']:.1f}{' MOVE-CLOSER' if advice['advise'] else ''}" if advice else ""
     print(
         f"[RESULT] {report['task']:<5} -> {report['decision']:<4} ({report['reason']})  "
-        f"score={report['quality_score']:.1f}  audio={report['audio_choice']}  "
+        f"score={report['quality_score']:.1f}  audio={report['audio_choice']}{snr}  "
         f"gate={report['gate_model']}  clip={report['clip_id']}",
         flush=True,
     )

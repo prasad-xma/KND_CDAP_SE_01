@@ -105,7 +105,9 @@ def test_snr_has_a_floor_when_the_noise_is_louder_than_the_voice():
 @needs_studio
 def test_noisy_take_with_room_clip_gets_gentle_noise_reduction(tmp_path):
     y, sr = _load(STUDIO[0])
-    mixed, room = _with_room_noise(y, sr, 8.0)
+    # 0 dB full-band: the room noise is mostly rumble, so above 80 Hz (where the SNR is
+    # measured since v1.12) this is about 13 dB, below the 15 dB switch (8 dB here gave 21 dB)
+    mixed, room = _with_room_noise(y, sr, 0.0)
     sf.write(tmp_path / "take.wav", mixed, sr)
     sf.write(tmp_path / "room.wav", room, sr)
     report = run_gate(tmp_path / "take.wav", "vowel", gate_config(tmp_path), room_audio_path=tmp_path / "room.wav")

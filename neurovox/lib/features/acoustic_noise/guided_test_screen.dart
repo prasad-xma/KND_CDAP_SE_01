@@ -611,6 +611,10 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
                 : 'Quality gate: PASS · score ${report.qualityScore.toStringAsFixed(0)} · ${report.audioChoice ?? '-'} audio',
             style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
           ),
+          if (report?.adviceMessage != null) ...[
+            const SizedBox(height: 6),
+            Text(report!.adviceMessage!, style: const TextStyle(color: GateColors.warn, fontSize: 12)),
+          ],
           const SizedBox(height: 10),
           body,
         ],

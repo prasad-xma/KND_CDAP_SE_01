@@ -192,10 +192,101 @@ to measure, and on studio vowels the estimate flattened above 0.5 s (0.2–0.8 s
 for 0.8–1.2 s of computed echo). Proposed instead: one clap during the room check
 (needs real clap recordings to calibrate).
 
+**Real media benchmark (step 5, `media_benchmark.py`).** The main benchmark uses
+generated noise. This one mixes REAL media (3 music tracks, 2 people reading
+aloud; `data/component1_media/`, sources and licences in its README) under REAL
+clean takes (the user's app takes in `data/component1_real_takes/` and
+`tests/data/real_voice/`, plus the AH vowels) at voice-to-media levels of
++20/+10/+5/0/−5 dB, runs each mix through the full gate, and labels it with the
+usual rule (vowel: Component 2 keeps its answer and confidence; DDK: Component
+3's features stay within `ddk_feature_tolerances`). Only takes the gate passes
+clean are used. First run (2026-12-15, 73 vowel takes, 3 pa-ta-ka takes; config
+`media_benchmark`):
+
+| Vowel takes | +20 dB | +10 dB | +5 dB | 0 dB | −5 dB |
+|---|---|---|---|---|---|
+| Pass (music / speech) | 100% / 100% | 97% / 97% | 82% / 88% | 34% / 48% | 16% / 14% |
+| Reliable for Component 2 | 78% / 78% | 41% / 51% | 33% / 30% | 18% / 19% | 11% / 29% |
+| False accept | 100% / 100% | 98% / 97% | 80% / 90% | 30% / 39% | 14% / 6% |
+
+What it shows:
+- **The gate cannot hear media under a held vowel.** Down to +5 dB it passes
+  80–100% of the mixes that change Component 2's answer. Most rejections at
+  0/−5 dB are `clipped`, which is partly a mixing artefact (the mix is clipped
+  at full scale), not the gate noticing the media.
+- **Component 2 is sensitive to media.** Music 20 dB below the voice already
+  changes its answer or confidence (> 0.15) on 22% of takes.
+- **Component 3's DDK features are unstable even without media**, so the DDK
+  "reliable" column cannot be used yet: noise at about −80 dBFS changed
+  `ddk_rate` by 12% (tolerance 5%), music 40 dB below the voice doubled it on
+  one take, and one clean real take scores 1.7 syllables/s. 3 of the 6 real
+  pa-ta-ka takes are longer than 5 s and fail `too_long` clean, so only 3 were
+  used. The gate passed pa-ta-ka with media at almost every level.
+
+```
+python -m component1_robustness.media_benchmark   # ~7 min; results/component1_robustness/media_benchmark/
+```
+
+**Room check (`room_check.py`, `POST /quality/room_check`).** Media inside a take
+could not be detected reliably: on the same mixes, no single measure caught more than 7% of
+mixes at +20 dB or 19% at +10 dB without rejecting any of the clean takes, because voices differ more than media
+changes them (clean HNR 7.5–23.9 dB; vowel steadiness, spectral flatness and the
+sound before/after the vowel did no better). So the app should record a short clip of the room with the
+user silent BEFORE the take. The endpoint reuses the voice check's limits on that
+clip (after skipping the first 0.3 s, where the microphone switching on looked
+like sound in 2 of the 6 silent takes):
+
+| Room clip | Result |
+|---|---|
+| contrast ≥ 6 dB (something starts and stops: TV, music, talking) | FAIL `room_sound` |
+| flat, level ≥ −30 dBFS (fan, air conditioner) | FAIL `room_noisy` |
+| flat and quiet | PASS `quiet` |
+
+Real 2 s windows: the 6 silent app takes measured 1.7–5.4 dB (all pass); two
+people reading aloud ≥ 19.2 dB (all caught); drum & bass ≥ 13.3 dB (all caught);
+jazz and orchestral music had 2% and 12% of windows below 6 dB (missed). The
+0.6 dB margin under the threshold comes from one laptop mic: PLACEHOLDER. The app's
+Live Mic Test screen has a "Check the room" button that calls it (3 s, stops at 2.8 s)
+and sends the latest room clip with each take as its noise sample (v1.10); the guided
+test does not use it yet.
+
+**Validation on real Parkinson's patients (Italian PVS, v1.11).** The Italian
+Parkinson's Voice and Speech dataset (Dimauro & Girardi, IEEE DataPort,
+DOI 10.21227/aw6b-tg17; unpacked by `python -m component1_robustness.extract_datasets`)
+gives 199 real takes: sustained "a" (VA) and "pa" / "ta" repetition (D1 / D2) from
+28 people with PD and 22 elderly controls. The originals are 5–27 s, so every one
+fails `too_long` (correct for an app take); each was cut to its first 4.8 s, what the
+app's timer keeps, and run through the full gate:
+
+| Takes | v1.10 PASS | v1.11 PASS |
+|---|---|---|
+| "a", PD (55) | 52 | 53 |
+| "a", elderly controls (44) | 43 | 44 |
+| pa / ta, PD (56) | 20 | 56 |
+| pa / ta, elderly controls (44) | 19 | 43 |
+
+v1.10 rejected 60 real takes as `no_voice` through the old "voice activity ≥ 50 %"
+rule: pa/ta takes are full of gaps between syllables (19.8–88.7 % "activity"), while
+the user's 6 SILENT takes measured 96–98 % (room noise counts), so the rule never
+caught silence. It is removed (v1.11); silence is caught by the voice check, and all
+6 silent takes still fail `no_voice`. Still failing: 1 clipped control take (correct)
+and 3 PD vowels. One (`low_quality`) was the gate judging high-passed audio, fixed by
+`gate_judges_raw` (see "Which audio the gate model judges"). One (`low_snr`) is a very
+rough voice (jitter 10.6 %, HNR 4.5 dB) just under the sustained-voice exception's
+5 dB HNR guard. One (`wrong_task`) is a patient who stopped and restarted the vowel
+(49.5 % of the voicing in one stretch, 50 % needed): the gate's request is right.
+
 **Which audio goes on:** if enhancement preserved the biomarkers, the gate
-judges and forwards `enhanced.wav`; if not, it judges and forwards `raw.wav`
-(enhancement altered the biomarkers, so the original is safer). On FAIL nothing
-is forwarded.
+forwards `enhanced.wav`; if not, it forwards `raw.wav` (enhancement altered the
+biomarkers, so the original is safer). On FAIL nothing is forwarded.
+
+**Which audio the gate model judges (v1.11, `gate_judges_raw`):** always the raw
+take, because the trained models learned from raw recordings (`labels.py`). Until
+v1.10 they judged the forwarded (high-passed) audio, whose shifted MFCCs moved the
+scores: on 322 clean real takes the decision flipped for 1 (a clean Italian PD
+vowel, 25.9 raw → 19.6, wrongly failed `low_quality`), and AH studio vowels lost a
+median 15.5 points (down to −35). Without the key (golden-set config) the old
+behaviour is kept.
 
 **Gate models** (`gate_models.py`, all share `fit()` / `predict()`):
 
@@ -233,6 +324,23 @@ The robustness study script (it produced the evidence for the 10 dB threshold):
 `python -m component1_robustness.experiment`. Enhancement is evaluated by
 `compare_enhancement.py` (above).
 
+### SNR above 80 Hz (v1.12) and "move closer" advice (v1.13)
+
+The take's SNR (voice vs the room check clip, else the take's own pauses) is measured
+**after the 80 Hz high-pass**, the same filter the gate applies. On the user's laptop
+about 80% of a vowel take's energy was rumble below 80 Hz; measured full-band, a clean
+"aaaa" in a quiet room read **−8.6 dB**, above 80 Hz **12–13 dB**. Vowel takes use the
+steady part of the vowel; pa-ta-ka takes use their voiced stretches (the vowels).
+
+`capture_advice` (config section of the same name) adds a tip to `report.json` when that
+SNR is below **20 dB**: hold the phone a little closer or speak a little louder. It is
+**advice only**: PASS/FAIL does not change. The app shows it under the decision, and the
+server log prints `snr=... MOVE-CLOSER`. The Live Mic Test screen also shows a live
+"Too quiet" hint while recording when the meter stays below −45 dBFS; the meter hears
+rumble too, so only the server's SNR is accurate. 20 dB: the user's laptop takes measured
+12–17 dB (voice about −38 dBFS above 80 Hz); the research minimum for reliable voice
+measures is 30 dB.
+
 ## 3. Output
 
 Per recording, in `outputs/component1/<clip_id>/` (`clip_id` = file name +
@@ -243,7 +351,7 @@ first 8 hex digits of its SHA-256):
 | `raw.wav` | the standardised input (24-bit PCM, 16 kHz, mono) |
 | `enhanced.wav` | after enhancement |
 | `waveform.png`, `spectrogram.png` | raw above enhanced, shared scales, SNR/HNR in the titles |
-| `report.json` | decision, quality_score (0–100), reason, quality and features before/after, preservation result, `audio_for_next_stage`, `audio_choice`, `next_component`, `user_message`, `input_sha256`, `config_version` |
+| `report.json` | decision, quality_score (0–100), reason, quality and features before/after, preservation result, `audio_for_next_stage`, `audio_choice`, `next_component`, `user_message`, `input_sha256`, `config_version`; optional `task_check`, `enhancement`, `voice_measures`, `capture_advice` |
 
 No timestamps anywhere: the same input and config always give byte-identical
 files. A rejected recording is a normal result (`"decision": "FAIL"` plus a
@@ -275,6 +383,7 @@ python -m component1_robustness.demo        # 2 recordings + the suite + benchma
 | Golden regression set | `tests/golden/`: 7 seeded clips (clean, 20/5/0 dB noise, clipped, 2.9 s, 15.1 s) and their expected reports; `test_golden_set.py` re-runs them (decisions exact, floats within 1e-4 so the set passes on Windows and Linux) |
 | Benchmark correctness | `test_benchmark.py`: metrics equal a 10-row hand calculation exactly; no participant in both train and test |
 | RNNoise baseline | `test_rnnoise.py` (skipped without pyrnnoise): real takes at 44.1 / 16 / 8 kHz keep their length, output lines up with the input (< 0.2 ms), deterministic, a real silent room is made quieter while the voice is kept, the evaluation includes it |
+| Real PD patients | `test_italian_pvs.py` (skipped without the dataset): 16 real PD pa/ta takes and 10 PD vowels pass; the removed rule would reject a real PD pa take; the config no longer has it |
 | Clinical measures, room-clip noise reduction | `test_clinical_measures.py`: real takes; measures and steady part, silent take has none, high-pass removes the laptop rumble that inflates shimmer, SNR estimate follows real room noise mixed at 30 / 10 dB (median of 6 studio vowels within 3 dB), noisy take + room clip → gentle noise reduction and `snr_reliable` false, quiet take → high-pass only, pa-ta-ka never, old config unchanged, API `room_audio`; evaluation helpers |
 | Room check | `test_room_check.py`: the 6 real silent takes pass; the user's real voice, real talking and real music → `room_sound`; mic-start skip; too short; flat-but-loud → `room_noisy`; API endpoint and `/health` limits |
 | Real media benchmark | `test_media_benchmark.py`: real take + real music mixed at the exact requested level, same media for the same take every run, false accept/reject counts on a 4-row table, one real take end to end |
@@ -314,7 +423,7 @@ change, then review the JSON diff:
 - **Sample rate for Component 2.** Audio is forwarded at 16 kHz. Component 2's
   zero-crossing features depend on sample rate; confirm the rate its model was
   trained on.
-- **Placeholders still to calibrate:** `min_voice_activity_pct` and
+- **Placeholders still to calibrate:**
   `feature_tolerances` and `ddk_feature_tolerances` in the config. Relative tolerances also break down for
   features near zero (e.g. jitter of a perfectly periodic signal).
 - **Silence-based SNR on digitally silent pauses** reads low (~5 dB): all-zero

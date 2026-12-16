@@ -99,12 +99,26 @@ def measure_errors(measured: dict | None, clean: dict) -> dict:
 def snr_db(y: np.ndarray, sr: int, noise: np.ndarray | None, segment: tuple[int, int] | None = None) -> float | None:
     """Voice power over the steady part vs the noise sample's power, in dB (None if either is missing)."""
     segment = segment or steady_segment(y, sr)
-    if segment is None or noise is None or len(noise) == 0:
+    return None if segment is None else voice_to_noise_db(y[segment[0]:segment[1]], noise)
+
+
+def voiced_audio(y: np.ndarray, sr: int) -> np.ndarray | None:
+    """The take's voiced stretches joined together (pa-ta-ka: its vowels). None if there are none."""
+    runs = voiced_runs(pitch_track(y, sr))
+    if not runs:
+        return None
+    return np.concatenate([y[int(first * TIME_STEP_S * sr):int((last + 1) * TIME_STEP_S * sr)]
+                           for first, last in runs])
+
+
+def voice_to_noise_db(voice: np.ndarray | None, noise: np.ndarray | None) -> float | None:
+    """Power of voiced audio vs a noise sample, in dB (None if either is missing)."""
+    if voice is None or len(voice) == 0 or noise is None or len(noise) == 0:
         return None
     if not np.any(noise):
         return math.inf
-    voice, noise_rms = rms_level(y[segment[0]:segment[1]]), rms_level(noise)
-    # the voice stretch also contains the noise: subtract its power (floor: -30 dB,
-    # where the "voice" stretch is no louder than the noise sample)
-    voice_power = max(voice ** 2 - noise_rms ** 2, 1e-3 * noise_rms ** 2)
+    voice_rms, noise_rms = rms_level(voice), rms_level(noise)
+    # the voiced audio also contains the noise: subtract its power (floor: -30 dB,
+    # where the "voice" is no louder than the noise sample)
+    voice_power = max(voice_rms ** 2 - noise_rms ** 2, 1e-3 * noise_rms ** 2)
     return float(10 * math.log10(voice_power / noise_rms ** 2))

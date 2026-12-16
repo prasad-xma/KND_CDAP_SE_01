@@ -8,7 +8,7 @@ from component1_robustness.config import DEFAULT_CONFIG_PATH, load_config
 
 REQUIRED_KEYS = {
     "seed", "sample_rate", "min_duration_s", "max_duration_s", "comp1a_pass_db",
-    "max_clipping_pct", "min_voice_activity_pct", "enhancement_method",
+    "max_clipping_pct", "enhancement_method",
     "gate_model", "feature_tolerances", "paths", "config_version",
 }
 
