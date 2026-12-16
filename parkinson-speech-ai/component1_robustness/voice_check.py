@@ -31,8 +31,9 @@ counts as voice only when ALL of these hold for its longest voiced stretch:
     pitch_spread_semitones >= min_pitch_spread_semitones (0.08)
         a human voice always wobbles: 40 flat vowels 0.12-6.56, user's takes 0.34-0.75;
         machine hum does not: test hum 0.035
-    hnr_db >= min_hnr_db (5 dB)
-        40 flat vowels 8.7-23.3 dB, user's laptop takes 7.5-9.1 dB; 0 dB noise 1.7 dB
+    hnr_db >= min_hnr_db (4 dB; 5 dB until v1.14)
+        40 flat vowels 8.7-23.3 dB, user's laptop takes 7.5-9.1 dB; 0 dB noise 1.7 dB;
+        a real, very rough Parkinson's vowel (Italian PVS VA2GMIAOSVI44) ~4.5 dB
 (jitter and speech-band energy share were also measured and did NOT separate them.)
 Only applied to the vowel task (DDK has natural gaps, so a real DDK take is not flat).
 PLACEHOLDERS: the hum and noise cases are synthetic test signals; re-check with real

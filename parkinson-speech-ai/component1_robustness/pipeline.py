@@ -83,7 +83,9 @@ USER_MESSAGES = {
     "low_snr": "There is too much background noise. Please record again in a quieter room.",
     "low_quality": "The recording quality is too low. Please record again in a quieter room, close to the microphone.",
     "wrong_task": "We didn't hear one steady \"aaaa\". Please take a breath and say \"aaaa\" in one long, steady sound until the timer ends.",
-    "wrong_task_ddk": "We heard one long held sound, not \"pa-ta-ka\". Please repeat \"pa-ta-ka\" quickly and clearly until the timer ends.",
+    # DDK takes are "pa" and "ta" recorded separately (app's speech-motor test, Component 3's
+    # D1/D2 tasks), so the message names no single syllable pattern.
+    "wrong_task_ddk": "We heard one long held sound, not quick repeated syllables. Please repeat the syllable quickly and clearly (\"pa-pa-pa...\" or \"ta-ta-ta...\") until the timer ends.",
 }
 
 # Capture advice (v1.13): shown when the voice is quiet compared with the room noise.

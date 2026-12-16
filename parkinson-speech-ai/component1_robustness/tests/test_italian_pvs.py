@@ -66,3 +66,13 @@ def test_gate_judges_the_raw_take(tmp_path):
     assert report["decision"] == "PASS", report["reason"]
     old = {**gate_config(tmp_path), "gate_judges_raw": False}
     assert _gate(path, "vowel", tmp_path, old)["reason"] == "low_quality"
+
+
+def test_very_rough_patient_vowel_passes_the_sustained_voice_guard(tmp_path):
+    """VA2GMIAOSVI44: a very rough PD voice (HNR ~4.5 dB) failed "low_snr" under the
+    5 dB sustained-voice HNR guard; v1.14 lowered it to 4 dB."""
+    path = next(p for p in _files("VA") if p.stem.startswith("VA2GMIAOSVI44"))
+    assert _gate(path, "vowel", tmp_path)["decision"] == "PASS"
+    old = copy.deepcopy(gate_config(tmp_path))
+    old["voice_check"]["sustained_voice"]["min_hnr_db"] = 5.0
+    assert _gate(path, "vowel", tmp_path, old)["reason"] == "low_snr"

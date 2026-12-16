@@ -69,7 +69,7 @@ held from the first moment to the last has no quiet part, so it looks flat. On t
 and were wrongly failed as `low_snr`. For the vowel task, a flat take now still
 counts as voice when its longest unbroken voiced stretch (Praat pitch track) is
 ≥ 1.2 s, covers ≥ 50% of the take, **wobbles in pitch like a human voice**
-(spread ≥ 0.08 semitones) and **is clear** (HNR ≥ 5 dB):
+(spread ≥ 0.08 semitones) and **is clear** (HNR ≥ 4 dB; 5 dB until v1.14):
 
 | | longest stretch | coverage | pitch spread | HNR |
 |---|---|---|---|---|
@@ -258,12 +258,12 @@ gives 199 real takes: sustained "a" (VA) and "pa" / "ta" repetition (D1 / D2) fr
 fails `too_long` (correct for an app take); each was cut to its first 4.8 s, what the
 app's timer keeps, and run through the full gate:
 
-| Takes | v1.10 PASS | v1.11 PASS |
-|---|---|---|
-| "a", PD (55) | 52 | 53 |
-| "a", elderly controls (44) | 43 | 44 |
-| pa / ta, PD (56) | 20 | 56 |
-| pa / ta, elderly controls (44) | 19 | 43 |
+| Takes | v1.10 PASS | v1.11 PASS | v1.14 PASS |
+|---|---|---|---|
+| "a", PD (55) | 52 | 53 | 54 |
+| "a", elderly controls (44) | 43 | 44 | 44 |
+| pa / ta, PD (56) | 20 | 56 | 56 |
+| pa / ta, elderly controls (44) | 19 | 43 | 43 |
 
 v1.10 rejected 60 real takes as `no_voice` through the old "voice activity ≥ 50 %"
 rule: pa/ta takes are full of gaps between syllables (19.8–88.7 % "activity"), while
@@ -271,9 +271,10 @@ the user's 6 SILENT takes measured 96–98 % (room noise counts), so the rule ne
 caught silence. It is removed (v1.11); silence is caught by the voice check, and all
 6 silent takes still fail `no_voice`. Still failing: 1 clipped control take (correct)
 and 3 PD vowels. One (`low_quality`) was the gate judging high-passed audio, fixed by
-`gate_judges_raw` (see "Which audio the gate model judges"). One (`low_snr`) is a very
+`gate_judges_raw` (see "Which audio the gate model judges"). One (`low_snr`) was a very
 rough voice (jitter 10.6 %, HNR 4.5 dB) just under the sustained-voice exception's
-5 dB HNR guard. One (`wrong_task`) is a patient who stopped and restarted the vowel
+5 dB HNR guard; v1.14 lowers the guard to 4 dB, so it passes (a vowel in 0 dB noise
+measures 1.7 dB, still far below). One (`wrong_task`) is a patient who stopped and restarted the vowel
 (49.5 % of the voicing in one stretch, 50 % needed): the gate's request is right.
 
 **Which audio goes on:** if enhancement preserved the biomarkers, the gate

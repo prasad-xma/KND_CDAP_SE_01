@@ -317,14 +317,14 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
     final bool recording = _phase == _Phase.recording;
     final String prompt = _task == QualityTask.vowel
         ? 'Say "aaaa" in one steady sound until the timer ends.'
-        : 'Repeat "pa-ta-ka" quickly and clearly until the timer ends.';
+        : 'Repeat "pa-pa-pa" (or "ta-ta-ta") quickly and clearly until the timer ends.';
 
     return _card(
       Column(children: [
         SegmentedButton<QualityTask>(
           segments: const [
             ButtonSegment(value: QualityTask.vowel, label: Text('Vowel "aaaa"')),
-            ButtonSegment(value: QualityTask.ddk, label: Text('DDK "pa-ta-ka"')),
+            ButtonSegment(value: QualityTask.ddk, label: Text('DDK "pa" / "ta"')),
           ],
           selected: {_task},
           onSelectionChanged: idle ? (s) => setState(() => _task = s.first) : null,

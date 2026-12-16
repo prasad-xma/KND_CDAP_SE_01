@@ -2,7 +2,7 @@
 # Fixed by the developer; the end user never edits this file.
 # All paths are relative to the repo root (parkinson-speech-ai/).
 
-config_version: v1.13                 # v1.13: capture_advice ("move closer" tip below 20 dB SNR, advice only). v1.12: vowel SNR measured above the 80 Hz high-pass (laptop rumble gave -8.6 dB). v1.11: voice-activity >= 50% reject rule removed (rejected real pa-ta-ka); gate model judges the raw take (gate_judges_raw). v1.10: room check clip as noise sample (gentle noise reduction below 15 dB SNR), voice_measures in report.json. v1.9: voice_check.sustained_voice (held vowels no longer "low_snr"). v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
+config_version: v1.14                 # v1.14: sustained-voice HNR guard 5 -> 4 dB (a real rough PD vowel at ~4.5 dB was rejected). v1.13: capture_advice ("move closer" tip below 20 dB SNR, advice only). v1.12: vowel SNR measured above the 80 Hz high-pass (laptop rumble gave -8.6 dB). v1.11: voice-activity >= 50% reject rule removed (rejected real pa-ta-ka); gate model judges the raw take (gate_judges_raw). v1.10: room check clip as noise sample (gentle noise reduction below 15 dB SNR), voice_measures in report.json. v1.9: voice_check.sustained_voice (held vowels no longer "low_snr"). v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
                                      # v1.7: task check (one steady "aaaa", not speech/gibberish) -> "wrong_task".
                                      # v1.6: labels by Component 2 answer (not placeholder feature tolerances); gate threshold tuned for <= 10% good recordings rejected.
                                      # v1.5: comp1-A on speech-band contrast (replaces reliable_db SNR/HNR rule); voice check on contrast + level.
@@ -48,7 +48,7 @@ voice_check:
     min_longest_voiced_s: 1.2        # one unbroken voiced stretch at least this long
     min_coverage: 0.5                # ... covering at least this share of the take
     min_pitch_spread_semitones: 0.08 # ... whose pitch wobbles like a human voice (hum does not)
-    min_hnr_db: 5.0                  # ... and is clear, not drowned in noise
+    min_hnr_db: 4.0                  # ... and is clear, not drowned in noise (v1.14: was 5; a rough PD vowel measured ~4.5, a vowel in 0 dB noise 1.7)
 
 # Task check (component1_robustness/task_check.py), on the raw audio: did the user do the
 # task? Vowel: one unbroken voiced stretch that is most of the voicing in the take.

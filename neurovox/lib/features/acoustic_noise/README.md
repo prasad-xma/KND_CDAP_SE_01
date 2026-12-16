@@ -12,12 +12,17 @@ passes through before it reaches Component 2 (phonation) or Component 3 (DDK).
 - `live_gate_check_screen.dart`: Home's **Live Mic Test** tile. **Room check** first (button: 3 s with the user silent; says whether a TV, music, people talking or a fan can be heard, with contrast and level vs their limits). The latest room clip is sent with each take: the gate uses it as the noise sample (measurement SNR, gentle noise reduction when the SNR is below 15 dB). While recording, a "Too quiet" hint appears under the level meter when the voice stays below −45 dBFS. Then record one take and see the gate's decision, the "move closer" tip when the server's SNR is below 20 dB, each check against its threshold, what enhancement did, and the waveform/spectrogram plots (`GET /quality/plots/<clip_id>/<name>`). Gate only, no Component 2/3.
 
 ### Run
+All three servers at once: `powershell -ExecutionPolicy Bypass -File parkinson-speech-ai/start_servers.ps1`, or one by one:
 ```
 cd parkinson-speech-ai
 uvicorn component1_robustness.api:app --reload --host 0.0.0.0 --port 8001   # gate
 uvicorn component2_phonation.api:app --reload --host 0.0.0.0 --port 8000    # phonation
+uvicorn component3_ddk.api:app --reload --host 0.0.0.0 --port 8002          # DDK
 cd ../neurovox && flutter run -d chrome
 ```
+DDK takes are "pa" and "ta" recorded separately (speech-motor test), each gated as `ddk`.
+The app sends its own recording to Component 2/3 after a PASS; the gate's
+`audio_for_next_stage` (raw or enhanced) is not used by any screen.
 
 ### Usage
 ```dart
