@@ -10,6 +10,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/language_controller.dart';
 import '../../core/models/phonation_result.dart';
 import '../../core/services/phonation_api_service.dart';
 import 'gate_colors.dart';
@@ -78,6 +79,41 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
 
   PhonationResult? _phonation;
   String? _phonationError;
+  // Takes in a row where "aaa" was too short / had no voice; kept across restarts.
+  int _shortVowelAttempts = 0;
+  int _noVoiceAttempts = 0;
+
+  String _attemptText(int n, int max) =>
+      tr('shortVowelAttempt').replaceAll('{n}', '$n').replaceAll('{max}', '$max');
+
+  /// Counts one no-voice vowel take. Returns the text to show: a retry prompt
+  /// below the limit, or - at the limit - the give-up message, after reporting
+  /// "no voice detected" (no score) to Reports.
+  ({bool gaveUp, String text}) _countNoVoiceTake(String message) {
+    _noVoiceAttempts++;
+    if (_noVoiceAttempts >= PhonationApiService.maxNoVoiceAttempts) {
+      _noVoiceAttempts = 0;
+      _shortVowelAttempts = 0;
+      widget.onPhonationResult?.call(PhonationDualResult.noVoiceDetected());
+      return (gaveUp: true, text: '${tr('noVoiceGiveUpTitle')}\n${tr('noVoiceGiveUpDesc')}');
+    }
+    return (gaveUp: false, text: '$message\n${_attemptText(_noVoiceAttempts, PhonationApiService.maxNoVoiceAttempts)}');
+  }
+
+  /// Same as [_countNoVoiceTake], for a take where "aaa" was too short.
+  ({bool gaveUp, String text}) _countShortVowelTake(String message) {
+    _shortVowelAttempts++;
+    if (_shortVowelAttempts >= PhonationApiService.maxShortVowelAttempts) {
+      _shortVowelAttempts = 0;
+      _noVoiceAttempts = 0;
+      widget.onPhonationResult?.call(PhonationDualResult.couldNotHoldVowel());
+      return (gaveUp: true, text: '${tr('vowelNotHeldTitle')}\n${tr('vowelNotHeldDesc')}');
+    }
+    return (
+      gaveUp: false,
+      text: '$message\n${_attemptText(_shortVowelAttempts, PhonationApiService.maxShortVowelAttempts)}',
+    );
+  }
 
   _TestStep get _step => _steps[_stepIndex];
 
@@ -157,6 +193,26 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
       }
     } on QualityGateRejected catch (e) {
       await TakeRecorder.deleteFile(filePath);
+      if (step.task == QualityTask.vowel && e.report.reason == PhonationApiService.noVoiceReason) {
+        // The gate says 'no_voice' also when a voice was heard but for under
+        // half the take; its voice check passing means that case, i.e. a
+        // too-short "aaa" rather than silence.
+        final bool heardShortVoice = e.report.voiceCheck?.passed ?? false;
+        final outcome = heardShortVoice
+            ? _countShortVowelTake(tr('shortVowelMsg'))
+            : _countNoVoiceTake(e.report.userMessage);
+        if (outcome.gaveUp) {
+          // End the run here; Reports now shows the incomplete vowel test.
+          if (!mounted) return;
+          setState(() {
+            _phonationError = outcome.text;
+            _phase = _Phase.done;
+          });
+        } else {
+          _showProblem(outcome.text);
+        }
+        return;
+      }
       _showProblem(e.report.userMessage);
     } catch (e) {
       await TakeRecorder.deleteFile(filePath);
@@ -178,12 +234,31 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
     setState(() => _phase = _Phase.analysing);
     try {
       final PhonationResult result = kIsWeb
-          ? await PhonationApiService.screenVowelRecordingBytes(_vowelBytes!, filename: 'vowel.wav')
-          : await PhonationApiService.screenVowelRecording(_vowelPath!);
+          // extractVowelSegment: true = vowel preprocessing + the vowel model
+          // (false would score the "aaaa" take with the ReadText model).
+          ? await PhonationApiService.screenVowelRecordingBytes(_vowelBytes!,
+              filename: 'vowel.wav', extractVowelSegment: true)
+          : await PhonationApiService.screenVowelRecording(_vowelPath!, extractVowelSegment: true);
       if (!mounted) return;
       widget.onPhonationResult?.call(PhonationDualResult.vowelOnly(result));
       setState(() {
         _phonation = result;
+        _shortVowelAttempts = 0;
+        _noVoiceAttempts = 0;
+        _phase = _Phase.done;
+      });
+    } on VowelTooShortException catch (e) {
+      if (!mounted) return;
+      final outcome = _countShortVowelTake(e.message);
+      setState(() {
+        _phonationError = outcome.text;
+        _phase = _Phase.done;
+      });
+    } on NoVoiceException catch (e) {
+      if (!mounted) return;
+      final outcome = _countNoVoiceTake(e.message);
+      setState(() {
+        _phonationError = outcome.text;
         _phase = _Phase.done;
       });
     } catch (e) {

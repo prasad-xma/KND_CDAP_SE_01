@@ -1,0 +1,58 @@
+{
+  "A_RF_fixed": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "criterion": "gini"
+  },
+  "A_RF_tuned": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "criterion": "gini"
+  },
+  "A_SVM_tuned": {
+    "C": 0.25,
+    "gamma": "scale",
+    "class_weight": null
+  },
+  "A_LR_tuned": {
+    "C": 0.1,
+    "class_weight": "balanced",
+    "l1_ratio": 0.0
+  },
+  "C_RF_fixed": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "criterion": "gini"
+  },
+  "C_RF_tuned": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "criterion": "gini"
+  },
+  "C_SVM_tuned": {
+    "C": 0.25,
+    "gamma": "scale",
+    "class_weight": "balanced"
+  },
+  "C_LR_tuned": {
+    "C": 0.1,
+    "class_weight": "balanced",
+    "l1_ratio": 0.0
+  }
+}

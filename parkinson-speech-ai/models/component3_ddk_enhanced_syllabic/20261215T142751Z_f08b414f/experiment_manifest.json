@@ -1,0 +1,801 @@
+{
+  "run_id": "20261215T142751Z_f08b414f",
+  "dataset": "data\\Final_IT_moble_recordings",
+  "versions": {
+    "python": "3.14.6",
+    "interpreter": "C:\\Users\\prasadxma\\anaconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.9.0",
+    "librosa": "1.0.0",
+    "soundfile": "0.14.0",
+    "imageio-ffmpeg": "0.7.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.11.0",
+    "numba": "0.65.1",
+    "nbformat": "5.10.4",
+    "ipykernel": "6.31.0",
+    "ffmpeg": "7.1-essentials_build-www.gyan.dev"
+  },
+  "dataset_hashes": [
+    {
+      "filename": "HC_D1_001.m4a",
+      "participant_id": "HC_001",
+      "label": 0,
+      "task": "D1",
+      "sha256": "7b38d2d4805106e2cf4c8935ffa724d67aad571992690204d0be95a2845d7f2d"
+    },
+    {
+      "filename": "HC_D1_002.m4a",
+      "participant_id": "HC_002",
+      "label": 0,
+      "task": "D1",
+      "sha256": "0e2e6acad179d17dc378c3653d8ce7c5ea35488dfe4486d808c4e65df773b51a"
+    },
+    {
+      "filename": "HC_D1_003.m4a",
+      "participant_id": "HC_003",
+      "label": 0,
+      "task": "D1",
+      "sha256": "5b62c5a8f70c2bbbd378dc60d13fe188f54d87772141661d0edb672ade86b008"
+    },
+    {
+      "filename": "HC_D1_004.m4a",
+      "participant_id": "HC_004",
+      "label": 0,
+      "task": "D1",
+      "sha256": "a233016c71026a299dd250d25824c9dbb76ae0fce855d4b794d4483173dae506"
+    },
+    {
+      "filename": "HC_D1_006.m4a",
+      "participant_id": "HC_006",
+      "label": 0,
+      "task": "D1",
+      "sha256": "d358fada16f0cfef90313f0c15e89c95c267e33ba7f16d77f41d6a932a3a691e"
+    },
+    {
+      "filename": "HC_D1_008.m4a",
+      "participant_id": "HC_008",
+      "label": 0,
+      "task": "D1",
+      "sha256": "f9c3014adebb67d4c8da8224e38c47bc72b480b2855052107f5efb7bcdfdfdd0"
+    },
+    {
+      "filename": "HC_D1_009.m4a",
+      "participant_id": "HC_009",
+      "label": 0,
+      "task": "D1",
+      "sha256": "f4da4cde933d97d2411254ea8c7f88c707f4a08bfc176918c08d41452ca96d49"
+    },
+    {
+      "filename": "HC_D1_011.m4a",
+      "participant_id": "HC_011",
+      "label": 0,
+      "task": "D1",
+      "sha256": "071e0e99f6035e1a7a3948f327cc8373016d656a37a13f11e4fac36c816fc709"
+    },
+    {
+      "filename": "HC_D1_012.m4a",
+      "participant_id": "HC_012",
+      "label": 0,
+      "task": "D1",
+      "sha256": "782b4c964c1f4d2229c5c46895927eab422a82dbc3bec5360e1a662c1323b119"
+    },
+    {
+      "filename": "HC_D1_015.m4a",
+      "participant_id": "HC_015",
+      "label": 0,
+      "task": "D1",
+      "sha256": "fe4d019fdc360652516e6c256ee3bbccd8a0b2ba796578022709fd2b33af631d"
+    },
+    {
+      "filename": "HC_D1_016.m4a",
+      "participant_id": "HC_016",
+      "label": 0,
+      "task": "D1",
+      "sha256": "6abc015b626e66ce0a1f86044197d37847305d7034953b73f16b7c1f9fc9c4ca"
+    },
+    {
+      "filename": "HC_D1_019.m4a",
+      "participant_id": "HC_019",
+      "label": 0,
+      "task": "D1",
+      "sha256": "1113f417de3d557e1036aef608dfffec532ed7f17b4c93c3e7466a037a2f6a39"
+    },
+    {
+      "filename": "HC_D1_020.m4a",
+      "participant_id": "HC_020",
+      "label": 0,
+      "task": "D1",
+      "sha256": "7251165ce7949807e1b32c511f3eb9ee74c8d3850875f9115814758fb3425b08"
+    },
+    {
+      "filename": "HC_D1_021.m4a",
+      "participant_id": "HC_021",
+      "label": 0,
+      "task": "D1",
+      "sha256": "b56a0b3c98431a4a20034c973f892651dd20b48447d7d55c69275ca2f6ac2af4"
+    },
+    {
+      "filename": "HC_D1_14.m4a",
+      "participant_id": "HC_014",
+      "label": 0,
+      "task": "D1",
+      "sha256": "4c24658dfc80fc7972545e69cff71858e73627baee139b3a7a0b25fdc21a9610"
+    },
+    {
+      "filename": "HC_D2_001.m4a",
+      "participant_id": "HC_001",
+      "label": 0,
+      "task": "D2",
+      "sha256": "b8f44d49993bff28127415027c8ff0c64ace0db7bf26dfe129e2e5412b8bd6ba"
+    },
+    {
+      "filename": "HC_D2_002.m4a",
+      "participant_id": "HC_002",
+      "label": 0,
+      "task": "D2",
+      "sha256": "bc630a61446a879807ad59bf35b60c446cfc76df4a9f5694e4183924f9e327c4"
+    },
+    {
+      "filename": "HC_D2_003.m4a",
+      "participant_id": "HC_003",
+      "label": 0,
+      "task": "D2",
+      "sha256": "24390bcfcbf45738c95b2115dbf74ec614d5b8d7044f1ccf74b6d404b0e75e46"
+    },
+    {
+      "filename": "HC_D2_004.m4a",
+      "participant_id": "HC_004",
+      "label": 0,
+      "task": "D2",
+      "sha256": "27a4bc2013943826fbd868119fc2568af3337620021f928abfa77dd075d346e9"
+    },
+    {
+      "filename": "HC_D2_005.m4a",
+      "participant_id": "HC_005",
+      "label": 0,
+      "task": "D2",
+      "sha256": "90be003e00dda884c7ef97b96bba60cf5e81111fe66fd9865effd6283029f225"
+    },
+    {
+      "filename": "HC_D2_008.m4a",
+      "participant_id": "HC_008",
+      "label": 0,
+      "task": "D2",
+      "sha256": "9001dacfe85574425d4e29d42831770c8a740e1a6d493cc114ef73be1db9c0a1"
+    },
+    {
+      "filename": "HC_D2_009.m4a",
+      "participant_id": "HC_009",
+      "label": 0,
+      "task": "D2",
+      "sha256": "e08e8a80a706a249b29e50dbf151f66cc3c4185dfbc2414f1bc4d399f66df1af"
+    },
+    {
+      "filename": "HC_D2_011.m4a",
+      "participant_id": "HC_011",
+      "label": 0,
+      "task": "D2",
+      "sha256": "064a8c8c8262db0d774d6d5842a704f03a93ac217a2d418feda67aeefe1b631a"
+    },
+    {
+      "filename": "HC_D2_015.m4a",
+      "participant_id": "HC_015",
+      "label": 0,
+      "task": "D2",
+      "sha256": "d49535ccfc68312bf151b69d850776d6b2c30da25d97e8837a5ef6bb94f1bcab"
+    },
+    {
+      "filename": "HC_D2_016.m4a",
+      "participant_id": "HC_016",
+      "label": 0,
+      "task": "D2",
+      "sha256": "47d7465fd4af40d803590132f103066a878d57789f32b7866066e4745547ad0f"
+    },
+    {
+      "filename": "HC_D2_018.m4a",
+      "participant_id": "HC_018",
+      "label": 0,
+      "task": "D2",
+      "sha256": "a51ae49c3a29c94a45b1a3c939443e06df9b15dec56c5728accf799171a13df0"
+    },
+    {
+      "filename": "HC_D2_020.m4a",
+      "participant_id": "HC_020",
+      "label": 0,
+      "task": "D2",
+      "sha256": "b0e4f557898fbc9f6512dab740402ee92bf61e7bb5d7209daadd20735b9163cd"
+    },
+    {
+      "filename": "HC_D2_021.m4a",
+      "participant_id": "HC_021",
+      "label": 0,
+      "task": "D2",
+      "sha256": "70972ca54652228ef5419033584ebe28dada0e1493212db5e72f75b0447c845a"
+    },
+    {
+      "filename": "PD_D1_001.m4a",
+      "participant_id": "PD_001",
+      "label": 1,
+      "task": "D1",
+      "sha256": "0b41f189256734c1e3fe1865806909590d93c036dc616598d515bcdf7aace34a"
+    },
+    {
+      "filename": "PD_D1_002.m4a",
+      "participant_id": "PD_002",
+      "label": 1,
+      "task": "D1",
+      "sha256": "8fc441c1cae7fbcc6599c50cb03ab4b651f3d4b0053bdc0f4ec4d02b6a1f2a28"
+    },
+    {
+      "filename": "PD_D1_003.m4a",
+      "participant_id": "PD_003",
+      "label": 1,
+      "task": "D1",
+      "sha256": "b1149f58502af41aa934b63d35f336cc9c8f74475d73850221b8a738577a5e86"
+    },
+    {
+      "filename": "PD_D1_004.m4a",
+      "participant_id": "PD_004",
+      "label": 1,
+      "task": "D1",
+      "sha256": "f8c5b82d1368264bcf313eec3d20599f6131cbfa87a3b0de77366b15efa2a0c2"
+    },
+    {
+      "filename": "PD_D1_005.m4a",
+      "participant_id": "PD_005",
+      "label": 1,
+      "task": "D1",
+      "sha256": "2b0a463e560da5b8a33c079d70e9e0f10a91d799f4a57286ea31dcb610ac121c"
+    },
+    {
+      "filename": "PD_D1_006.m4a",
+      "participant_id": "PD_006",
+      "label": 1,
+      "task": "D1",
+      "sha256": "be08070b6818edc47e74725980c7167c73599769e4e054cf0d5df0e46fea052b"
+    },
+    {
+      "filename": "PD_D1_007.m4a",
+      "participant_id": "PD_007",
+      "label": 1,
+      "task": "D1",
+      "sha256": "d2b7b7e7ca4220b36becc84da8e6afbbe0d3ad41faf762a5725b0033b7be1341"
+    },
+    {
+      "filename": "PD_D1_008.m4a",
+      "participant_id": "PD_008",
+      "label": 1,
+      "task": "D1",
+      "sha256": "0c3f5d0188b194f250a768e5a032cd8375a9d0ec313e2fe54f6372c1ece7e36f"
+    },
+    {
+      "filename": "PD_D1_009.m4a",
+      "participant_id": "PD_009",
+      "label": 1,
+      "task": "D1",
+      "sha256": "84c65f0a916b5250088bed56315bc514ddfc61ed6e895d57f84697e9a15db002"
+    },
+    {
+      "filename": "PD_D1_010.m4a",
+      "participant_id": "PD_010",
+      "label": 1,
+      "task": "D1",
+      "sha256": "85239806e296f5e087d88b8b3113b8505d836cc668a37c429f7f7775da059b27"
+    },
+    {
+      "filename": "PD_D1_011.m4a",
+      "participant_id": "PD_011",
+      "label": 1,
+      "task": "D1",
+      "sha256": "616d5df23f9b9d42b378be8e19679d37af38bebc753b1f8a20e5c7e67175a35d"
+    },
+    {
+      "filename": "PD_D1_012.m4a",
+      "participant_id": "PD_012",
+      "label": 1,
+      "task": "D1",
+      "sha256": "eb33f767b4ef5005eb51423e5757af44e6b5344d054c04f3192f4229b5fae666"
+    },
+    {
+      "filename": "PD_D1_013.m4a",
+      "participant_id": "PD_013",
+      "label": 1,
+      "task": "D1",
+      "sha256": "c48a2530b9980c4f7956d4ccdd5a268522dc387620e4855d46e427c72940db4e"
+    },
+    {
+      "filename": "PD_D1_014.m4a",
+      "participant_id": "PD_014",
+      "label": 1,
+      "task": "D1",
+      "sha256": "e54eeb81faa0a823ea3aef6f275ba849f44f1dc37d00c3665d9a78d36bed6cc0"
+    },
+    {
+      "filename": "PD_D1_015.m4a",
+      "participant_id": "PD_015",
+      "label": 1,
+      "task": "D1",
+      "sha256": "16b226499a8d9935cb3e0ce4430baf4c3a5ea3a9d79a7d1aad82617f1fb64a46"
+    },
+    {
+      "filename": "PD_D1_017.m4a",
+      "participant_id": "PD_017",
+      "label": 1,
+      "task": "D1",
+      "sha256": "3f0c012d19770e10d28ebb72782aab49eaa5a8355c66a35d91baf047fb17d0be"
+    },
+    {
+      "filename": "PD_D1_018.m4a",
+      "participant_id": "PD_018",
+      "label": 1,
+      "task": "D1",
+      "sha256": "c443a3e4846699a0c831621e11285253746efabbd24a09a188313a4c336e82f1"
+    },
+    {
+      "filename": "PD_D1_019.m4a",
+      "participant_id": "PD_019",
+      "label": 1,
+      "task": "D1",
+      "sha256": "c47864811e994f0a2a7278dd0f6f89669c96b73c4c9f3f2c85a3c552026bf96b"
+    },
+    {
+      "filename": "PD_D1_020.m4a",
+      "participant_id": "PD_020",
+      "label": 1,
+      "task": "D1",
+      "sha256": "1d68f297431584806d36bdd94dae62dd6f7d59392c7702886454945d9afb4fb6"
+    },
+    {
+      "filename": "PD_D1_16.m4a",
+      "participant_id": "PD_016",
+      "label": 1,
+      "task": "D1",
+      "sha256": "da19975b2a381265c4c5c21b2428d6c6821d7429fbab161ea4b7f7a5c01d4eed"
+    },
+    {
+      "filename": "PD_D2_001.m4a",
+      "participant_id": "PD_001",
+      "label": 1,
+      "task": "D2",
+      "sha256": "f79c185c377519e12dcd1d67df0f05f9b68de8b3444f1d7199907896248188ac"
+    },
+    {
+      "filename": "PD_D2_003.m4a",
+      "participant_id": "PD_003",
+      "label": 1,
+      "task": "D2",
+      "sha256": "036daaed4471638f3a6bb1f7dd48d52535a879bf874eff6b806a67afc48729e4"
+    },
+    {
+      "filename": "PD_D2_005.m4a",
+      "participant_id": "PD_005",
+      "label": 1,
+      "task": "D2",
+      "sha256": "f2a162badd402fe63254e20afaeeeb48acec21d9321c9eb2afabb2ba3560c67d"
+    },
+    {
+      "filename": "PD_D2_006.m4a",
+      "participant_id": "PD_006",
+      "label": 1,
+      "task": "D2",
+      "sha256": "0ccd987d9e5b374218dc7114a34f6bfeb0e60aff30fcf5af61db9b8e11b47055"
+    },
+    {
+      "filename": "PD_D2_007.m4a",
+      "participant_id": "PD_007",
+      "label": 1,
+      "task": "D2",
+      "sha256": "f9ebcedc377dfd47b34a0cd9a2cae54a6f3899936333093e6466e10d94035bee"
+    },
+    {
+      "filename": "PD_D2_008.m4a",
+      "participant_id": "PD_008",
+      "label": 1,
+      "task": "D2",
+      "sha256": "18532acc8a922ba49cb0f167d9870958212ab8ad9405492e526b253838c9c339"
+    },
+    {
+      "filename": "PD_D2_009.m4a",
+      "participant_id": "PD_009",
+      "label": 1,
+      "task": "D2",
+      "sha256": "2c96fc72b4a7e6d77e3f3a68726c36e3e95d37966d1c33e7f58c47327d0907b9"
+    },
+    {
+      "filename": "PD_D2_011.m4a",
+      "participant_id": "PD_011",
+      "label": 1,
+      "task": "D2",
+      "sha256": "4bd8f85d1e5e7a0e0e256a0e1705115d6747a3a2a121d0066405074b33ad6a08"
+    },
+    {
+      "filename": "PD_D2_012.m4a",
+      "participant_id": "PD_012",
+      "label": 1,
+      "task": "D2",
+      "sha256": "6cc29304f82c54f42fe9f5fed7401521c08a9de39a070e0f473fd2a3bff5bf4a"
+    },
+    {
+      "filename": "PD_D2_013.m4a",
+      "participant_id": "PD_013",
+      "label": 1,
+      "task": "D2",
+      "sha256": "d45e38bc5689dd71f855d6aefcfc8aed3c1ada040e9b01cd25f35e0fe0a3ca72"
+    },
+    {
+      "filename": "PD_D2_014.m4a",
+      "participant_id": "PD_014",
+      "label": 1,
+      "task": "D2",
+      "sha256": "1532b18d912a29c1524faf2217bcd7a24630e0f876860ec6116bfd486bafe32d"
+    },
+    {
+      "filename": "PD_D2_015.m4a",
+      "participant_id": "PD_015",
+      "label": 1,
+      "task": "D2",
+      "sha256": "613e00bed344d949c3b3b1adb7c008238d16ced965f4f24acbb6d9597037d486"
+    },
+    {
+      "filename": "PD_D2_016.m4a",
+      "participant_id": "PD_016",
+      "label": 1,
+      "task": "D2",
+      "sha256": "81a3d2bb9be400cb56690f062f1390426d28249b09f0481295dc4d8d7e89903a"
+    },
+    {
+      "filename": "PD_D2_017.m4a",
+      "participant_id": "PD_017",
+      "label": 1,
+      "task": "D2",
+      "sha256": "83a5c05cbf77b14b9454e8c0383b47249bdfe337e69facc8e0e19fd4a1221f5d"
+    },
+    {
+      "filename": "PD_D2_019.m4a",
+      "participant_id": "PD_019",
+      "label": 1,
+      "task": "D2",
+      "sha256": "8280cec092028783f84d007a6e002015aa699b5dd0aace710d32b80652fe1125"
+    },
+    {
+      "filename": "PD_D2_020.m4a",
+      "participant_id": "PD_020",
+      "label": 1,
+      "task": "D2",
+      "sha256": "0ed367b2262af2232e71a80246df8918cedb257d0d27688257bae2dbf5853f69"
+    }
+  ],
+  "reference_feature_table_sha256": "aa6f9cc0b5b3f95fa9eb3aecc6bc8461ca45eabe7e7c3452e21ccbec0667781c",
+  "source_feature_code_sha256": "41248f4dd5e4533d88a6dff0333324996c291347298496d7816d65d4b1f057a6",
+  "source_audio_loader_sha256": "cf785109cf39b7e76303bad69902b9a8819d8c01ef6addcde094fb96d3e7a997",
+  "feature_groups": {
+    "A": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3"
+    ],
+    "B": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3",
+      "rhythm_acceleration",
+      "max_pause_duration"
+    ],
+    "C": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3",
+      "mfcc_1_std",
+      "mfcc_2_std",
+      "mfcc_3_std"
+    ],
+    "D": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3",
+      "rhythm_acceleration",
+      "max_pause_duration",
+      "mfcc_1_std",
+      "mfcc_2_std",
+      "mfcc_3_std"
+    ],
+    "E": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3",
+      "mean_syllable_duration",
+      "syllable_duration_cv",
+      "syllable_rms_cv"
+    ],
+    "F": [
+      "ddk_rate",
+      "mean_ioi",
+      "std_ioi",
+      "cv_ioi",
+      "num_pauses",
+      "pause_ratio",
+      "mean_spectral_centroid",
+      "std_spectral_centroid",
+      "mean_spectral_bandwidth",
+      "mean_mfcc1",
+      "mean_mfcc2",
+      "mean_mfcc3",
+      "rhythm_acceleration",
+      "max_pause_duration",
+      "mfcc_1_std",
+      "mfcc_2_std",
+      "mfcc_3_std",
+      "mean_syllable_duration",
+      "syllable_duration_cv",
+      "syllable_rms_cv"
+    ]
+  },
+  "feature_definitions_formula_and_unit": {
+    "ddk_rate": [
+      "Detected acoustic onset count / full recording duration",
+      "onsets/s"
+    ],
+    "mean_ioi": [
+      "Mean of differences between consecutive onset times",
+      "s"
+    ],
+    "std_ioi": [
+      "Population SD of consecutive onset differences",
+      "s"
+    ],
+    "cv_ioi": [
+      "Population SD / mean of consecutive onset differences",
+      "ratio"
+    ],
+    "num_pauses": [
+      "Count of internal nonsilent-region gaps with length >= 0.05 s",
+      "count"
+    ],
+    "pause_ratio": [
+      "Sum of qualifying gap lengths / full recording duration",
+      "ratio"
+    ],
+    "mean_spectral_centroid": [
+      "Frame mean of sum(f * magnitude) / sum(magnitude)",
+      "Hz"
+    ],
+    "std_spectral_centroid": [
+      "Frame population SD of magnitude-weighted spectral centroid",
+      "Hz"
+    ],
+    "mean_spectral_bandwidth": [
+      "Frame mean of square root of magnitude-weighted squared frequency deviation from centroid",
+      "Hz"
+    ],
+    "mean_mfcc1": [
+      "Frame mean of MFCC row 1",
+      "coefficient"
+    ],
+    "mean_mfcc2": [
+      "Frame mean of MFCC row 2",
+      "coefficient"
+    ],
+    "mean_mfcc3": [
+      "Frame mean of MFCC row 3",
+      "coefficient"
+    ],
+    "rhythm_acceleration": [
+      "OLS slope of reciprocal IOI against interval midpoint; >=2 valid intervals",
+      "s^-2"
+    ],
+    "max_pause_duration": [
+      "Maximum internal gap >=0.05 s; zero if none",
+      "s"
+    ],
+    "mfcc_1_std": [
+      "Frame population SD of MFCC row 1",
+      "coefficient"
+    ],
+    "mfcc_2_std": [
+      "Frame population SD of MFCC row 2",
+      "coefficient"
+    ],
+    "mfcc_3_std": [
+      "Frame population SD of MFCC row 3",
+      "coefficient"
+    ],
+    "mean_syllable_duration": [
+      "Mean of valid energy offsets minus starts; >=3 accepted syllables",
+      "s"
+    ],
+    "syllable_duration_cv": [
+      "Population SD / mean of estimated syllable durations; >=3 accepted syllables",
+      "ratio"
+    ],
+    "syllable_rms_cv": [
+      "Population SD / mean of sqrt(mean(samples^2)) across valid segments; >=3 accepted syllables",
+      "ratio"
+    ]
+  },
+  "segmentation_settings": {
+    "rms_window_s": 0.012,
+    "rms_hop_s": 0.003,
+    "min_peak_spacing_s": 0.105,
+    "min_duration_s": 0.045,
+    "max_duration_s": 0.55,
+    "min_segments": 3,
+    "min_accepted_fraction": 0.6,
+    "valley_depth_db": 10,
+    "min_quiet_valley_s": 0.012,
+    "onset_lead_s": 0.095,
+    "onset_lag_s": 0.07,
+    "denominator_epsilon": 1e-08
+  },
+  "audio_preprocessing": {
+    "wav": "native sample rate, loaded mono",
+    "m4a_mp3": "FFmpeg mono WAV at 44100 Hz",
+    "waveform_normalization": false,
+    "silence_trimming": false,
+    "denoising": false,
+    "onset": {
+      "default_librosa_parameters": true,
+      "hop_length": 512,
+      "n_fft": 2048,
+      "backtrack": false,
+      "envelope_normalization": true
+    },
+    "silence": {
+      "top_db": 30,
+      "min_internal_gap_s": 0.05,
+      "hop_length": 512,
+      "frame_length": 2048
+    },
+    "spectra": {
+      "n_fft": 2048,
+      "hop_length": 512,
+      "window": "hann",
+      "center": true,
+      "pad_mode": "constant",
+      "spectral_bandwidth_norm": true,
+      "spectral_bandwidth_p": 2
+    },
+    "mfcc": {
+      "n_fft": 2048,
+      "hop_length": 512,
+      "window": "hann",
+      "center": true,
+      "pad_mode": "constant",
+      "n_mfcc": 4,
+      "rows": [
+        1,
+        2,
+        3
+      ],
+      "n_mels": 128,
+      "mel_power": 2,
+      "mel_norm": "slaney",
+      "dct_type": 2,
+      "dct_norm": "ortho",
+      "lifter": 0,
+      "log_power_ref": 1.0,
+      "log_power_amin": 1e-10,
+      "log_power_top_db": 80
+    }
+  },
+  "flutter_configuration": {
+    "encoder": "AudioEncoder.wav",
+    "container": "WAV",
+    "android_pcm_bits": 16,
+    "configured_rate_hz": 44100,
+    "channels": 1,
+    "nominal_duration_s": 6,
+    "plugin_defaults": {
+      "autoGain": false,
+      "echoCancel": false,
+      "noiseSuppress": false,
+      "android_audio_source": "defaultSource"
+    }
+  },
+  "sample_rate_experiment": {
+    "status": "design only",
+    "target_rate_hz": 44100,
+    "arms": [
+      "original loader",
+      "resample non-44100 WAV to 44100 mono with pinned FFmpeg"
+    ],
+    "comparison": "same feature set, participants and files; include non-44.1k WAV"
+  },
+  "training": {
+    "development_groups": 29,
+    "historical_groups": 8,
+    "holdout_seed": 42,
+    "outer_seeds": [
+      42,
+      123,
+      999
+    ],
+    "outer_folds": 5,
+    "nested_repeat": 1,
+    "inner_seed_rule": "2027 + outer fold",
+    "inner_folds": 4,
+    "threshold": 0.5,
+    "fusion": "arithmetic mean",
+    "selection": "mean pooled participant balanced accuracy, then PD sensitivity, then fewer features",
+    "best_development": [
+      "C",
+      "random_forest"
+    ],
+    "best_added": [
+      "C",
+      "random_forest"
+    ]
+  },
+  "baseline_parity": {
+    "atol": 1e-08,
+    "rtol": 1e-06,
+    "out_of_tolerance": 0,
+    "original_cv_mean": 0.9318518518518519,
+    "max_historical_score_difference": 0.0
+  },
+  "exported_models": [
+    "group_A_random_forest.joblib",
+    "group_C_random_forest.joblib",
+    "group_E_random_forest.joblib",
+    "group_D_logistic_regression.joblib",
+    "group_B_svm_rbf.joblib",
+    "group_F_logistic_regression.joblib"
+  ],
+  "limitations": [
+    "Filename-defined labels and participant identity are assumed",
+    "Small development and historical samples; repeated folds overlap",
+    "No independently annotated syllable boundaries",
+    "Missing experimental values median-imputed inside folds; all-missing columns can be dropped by the original imputer",
+    "SVM probability estimation has no grouping parameter",
+    "Refitted exports include historical participants",
+    "Study performance is limited to this recording collection"
+  ]
+}

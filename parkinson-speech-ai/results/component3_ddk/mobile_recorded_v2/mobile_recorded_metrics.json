@@ -1,0 +1,32 @@
+{
+  "dataset": "It_mobile_recorded",
+  "recordings_total": 80,
+  "usable_recordings": 80,
+  "participants_total": 41,
+  "train_participants": 32,
+  "test_participants": 9,
+  "cv_accuracy_mean": 0.8261904761904761,
+  "cv_accuracy_std": 0.11229127056928395,
+  "heldout_recording_accuracy": 0.8333333333333334,
+  "heldout_participant_accuracy": 0.8888888888888888,
+  "feature_names": [
+    "ddk_rate",
+    "mean_ioi",
+    "std_ioi",
+    "cv_ioi",
+    "num_pauses",
+    "pause_ratio",
+    "mean_spectral_centroid",
+    "std_spectral_centroid",
+    "mean_spectral_bandwidth",
+    "mean_mfcc1",
+    "mean_mfcc2",
+    "mean_mfcc3"
+  ],
+  "failures": [],
+  "excluded_files": {
+    "HC_D1_14.m4a": "duplicate participant/task key; using canonical HC_D1_014.m4a"
+  },
+  "train_test_participant_overlap": [],
+  "label_provenance_note": "HC/PD labels are those supplied with the phone-recorded files; external clinical verification was not independently assessed by this notebook."
+}

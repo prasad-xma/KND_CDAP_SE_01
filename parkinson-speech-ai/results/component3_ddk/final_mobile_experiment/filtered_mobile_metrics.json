@@ -1,0 +1,91 @@
+{
+  "dataset": "Final_IT_moble_recordings",
+  "recordings_total": 64,
+  "usable_recordings": 64,
+  "participants_total": 37,
+  "train_participants": 29,
+  "test_participants": 8,
+  "train_test_participant_overlap": [],
+  "selected_model": "random_forest",
+  "grouped_cv_accuracy_mean": 0.9318518518518518,
+  "grouped_cv_accuracy_std": 0.07546056898854692,
+  "heldout_recording_accuracy": 0.8666666666666667,
+  "heldout_recording_precision_HC_PD": [
+    0.8,
+    1.0
+  ],
+  "heldout_recording_recall_HC_PD": [
+    1.0,
+    0.7142857142857143
+  ],
+  "heldout_recording_f1_HC_PD": [
+    0.8888888888888888,
+    0.8333333333333334
+  ],
+  "heldout_recording_support_HC_PD": [
+    8,
+    7
+  ],
+  "heldout_recording_confusion_matrix_HC_PD": [
+    [
+      8,
+      0
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "heldout_recording_roc_auc": 0.9821428571428571,
+  "heldout_participant_accuracy": 0.75,
+  "heldout_participant_precision_HC_PD": [
+    0.6666666666666666,
+    1.0
+  ],
+  "heldout_participant_recall_HC_PD": [
+    1.0,
+    0.5
+  ],
+  "heldout_participant_f1_HC_PD": [
+    0.8,
+    0.6666666666666666
+  ],
+  "heldout_participant_support_HC_PD": [
+    4,
+    4
+  ],
+  "heldout_participant_confusion_matrix_HC_PD": [
+    [
+      4,
+      0
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "feature_names": [
+    "ddk_rate",
+    "mean_ioi",
+    "std_ioi",
+    "cv_ioi",
+    "num_pauses",
+    "pause_ratio",
+    "mean_spectral_centroid",
+    "std_spectral_centroid",
+    "mean_spectral_bandwidth",
+    "mean_mfcc1",
+    "mean_mfcc2",
+    "mean_mfcc3"
+  ],
+  "pd_d2_requested_recordings_found": [
+    "PD_D2_016.m4a",
+    "PD_D2_017.m4a",
+    "PD_D2_019.m4a",
+    "PD_D2_020.m4a"
+  ],
+  "pd_d2_requested_recordings_missing": [
+    "PD_D2_018.m4a"
+  ],
+  "label_note": "Labels follow filename-provided HC/PD labels; no independent clinical verification was performed."
+}

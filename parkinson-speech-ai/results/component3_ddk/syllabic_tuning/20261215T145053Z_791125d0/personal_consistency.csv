@@ -1,0 +1,4 @@
+model,complete,clinical_label,mean_PA_pd_score,mean_TA_pd_score,overall_mean_pd_score,absolute_PA_pd_difference,absolute_TA_pd_difference,PA_class_flip,TA_class_flip
+Production A,True,Unverified,0.403,0.414,0.4085,0.07400000000000001,0.12,False,False
+Previous C,True,Unverified,0.348,0.357,0.35250000000000004,0.023999999999999966,0.118,False,False
+Optimized A_SVM_tuned,True,Unverified,0.6342076953720529,0.6652579861091178,0.6497328407405853,0.13386668152632164,0.02654338263777012,False,False

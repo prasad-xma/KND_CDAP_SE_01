@@ -1,0 +1,6 @@
+outer_fold,group,algorithm,balanced_accuracy,pd_sensitivity,features
+1,A,random_forest,0.9128787878787878,0.9166666666666666,12
+2,A,svm_rbf,1.0,1.0,12
+3,B,random_forest,0.9115384615384616,0.9230769230769231,14
+4,A,logistic_regression,1.0,1.0,12
+5,A,logistic_regression,0.9115384615384616,0.9230769230769231,12

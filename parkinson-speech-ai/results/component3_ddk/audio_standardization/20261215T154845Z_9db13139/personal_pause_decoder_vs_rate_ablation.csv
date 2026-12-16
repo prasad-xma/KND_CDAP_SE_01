@@ -1,0 +1,5 @@
+filename,legacy_rate_hz,legacy_onsets,same_rate_ffmpeg_soxr_onsets,legacy_pauses,same_rate_ffmpeg_soxr_pauses,legacy_pause_ratio,same_rate_ffmpeg_soxr_pause_ratio,onset_count_change_at_same_rate,pause_count_change_at_same_rate,pause_ratio_abs_change_at_same_rate,pause_change_16k_to_44100,pause_ratio_change_16k_to_44100
+DDK001-pa.wav,16000,20,22,7,7,0.15307081233450073,0.1585376270607329,2,0,0.005466814726232172,2,0.20244478558356868
+DDK001-ta.wav,16000,20,21,8,7,0.10711723918068064,0.09691559735394914,1,-1,0.0102016418267315,1,0.10665410141205414
+DDK_my_PA.m4a,44100,19,19,0,0,0.0,0.0,0,0,0.0,0,0.0
+DDK_my_TA.m4a,44100,19,19,0,0,0.0,0.0,0,0,0.0,0,0.0

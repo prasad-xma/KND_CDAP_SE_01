@@ -7,7 +7,22 @@ const Map<String, String> slSlStrings = {
   'step1Badge': 'STEP 1 OF 2',
   'step2Badge': 'STEP 2 OF 2',
   'step1Title': '"අ" ස්වරය දිගට පවත්වාගෙන යාමේ Task එක',
-  'step1Instruction': 'ගැඹුරු හුස්මක් අරගෙන, පහසු හඬකින් "අ" ශබ්දය mic එකට අඛණ්ඩව, ස්ථාවරව කියන්න.',
+  'step1Instruction': 'ගැඹුරු හුස්මක් අරගෙන, පහසු හඬකින් "අ" ශබ්දය mic එකට තත්පර 5ක් අඛණ්ඩව, ස්ථාවරව කියන්න. Recording එක ස්වයංක්‍රීයව නවතිනවා.',
+  'autoStopHint': '"අ" ශබ්දය දිගටම කියන්න - recording එක ස්වයංක්‍රීයව නවතිනවා',
+  'shortVowelAttempt': 'උත්සාහය {n} / {max}.',
+  'shortVowelMsg': '"අ" ශබ්දය ඉතා කෙටි විය. හුස්මක් ගෙන, recording එක නවතින තුරු "අ" ශබ්දය ස්ථිරව කියාගෙන යන්න.',
+  'vowelNotHeldTitle': '"අ" ශබ්දය දිගට කියාගෙන යාමට නොහැකි විය',
+  'vowelNotHeldDesc':
+      'කිහිප වතාවක් උත්සාහ කළත් "අ" ශබ්දය තත්පර 2ක් ස්ථිරව කියාගෙන යාමට ඔබට අපහසු විය. මෙයට හේතු බොහොමයක් තිබිය හැකි නමුත්, මෙය පරීක්ෂා කළ යුතු ලකුණක් ද විය හැක. කරුණාකර මේ ගැන වෛද්‍යවරයෙකු සමඟ කතා කරන්න.',
+  'vowelNotHeldReportDesc':
+      '"අ" ශබ්දය තත්පර 2ක් කියාගෙන යාමට නොහැකි වූ නිසා හඬ ලකුණු ගණනය කළ නොහැකි විය. මෙය නිරෝගී ප්‍රතිඵලයක් නොවේ. කරුණාකර වෛද්‍යවරයෙකු සමඟ කතා කරන්න.',
+  'vowelNotHeldCard': 'පරීක්ෂණය සම්පූර්ණ නොවීය: කිහිප වතාවක් උත්සාහ කළත් "අ" ශබ්දය තත්පර 2ක් කියාගෙන යාමට නොහැකි විය.',
+  'noVoiceGiveUpTitle': 'හඬක් හඳුනාගත නොහැකි විය',
+  'noVoiceGiveUpDesc':
+      'කිහිප වතාවක් උත්සාහ කළත් අපට හඬක් ඇසුණේ නැත. මුලින්ම microphone එක වැසී නැති බවත්, phone එක ඔබේ මුඛයට ළඟින් ඇති බවත් පරීක්ෂා කරන්න. ඔබට හඬක් නිකුත් කිරීමට නොහැකි නම් හෝ ඔබේ හඬ ඉතා දුර්වල නම්, කරුණාකර වෛද්‍යවරයෙකු හමුවන්න.',
+  'noVoiceReportDesc':
+      'කිහිප වතාවක් උත්සාහ කළත් හඬක් හඳුනාගත නොහැකි වූ නිසා හඬ ලකුණු ගණනය කළ නොහැකි විය. මෙය නිරෝගී ප්‍රතිඵලයක් නොවේ. Microphone එක හරියට වැඩ කළේ නම්, කරුණාකර වෛද්‍යවරයෙකු හමුවන්න.',
+  'noVoiceCard': 'පරීක්ෂණය සම්පූර්ණ නොවීය: කිහිප වතාවක් උත්සාහ කළත් හඬක් හඳුනාගත නොහැකි විය.',
   'recordingBadgePrefix': 'RECORDING',
   'recordingCapturedNext': 'Recording එක captured! ඊළඟ එකට mic එක tap කරන්න.',
   'toggleExtractOn': 'මුලින්ම ස්වර කොටස වෙන් කරගෙන, පස්සේ measure කරනවා',
@@ -30,17 +45,16 @@ const Map<String, String> slSlStrings = {
   'meanZcr': 'Mean Zero-Crossing Rate',
   'stdZcr': 'Zero-Crossing Rate Std Dev',
   'reasonTitle': 'මේ ප්‍රතිඵලයට හේතුව මොකක්ද?',
-  'jitterNormalMsg': 'සාමාන්‍ය පරාසය තුළයි (1.04%ට අඩු) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
-  'jitterHighMsg':
-      'සාමාන්‍ය පරාසයට වඩා වැඩියි (1.04%ට අඩු විය යුතුයි) — vocal fold vibration එක අනියමිතයි, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
-  'shimmerNormalMsg': 'සාමාන්‍ය පරාසය තුළයි (3.81%ට අඩු) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
-  'shimmerHighMsg':
-      'සාමාන්‍ය පරාසයට වඩා වැඩියි (3.81%ට අඩු විය යුතුයි) — amplitude එකේ ස්ථාවරත්වයක් නැහැ, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
-  'hnrNormalMsg': 'සාමාන්‍ය පරාසය තුළයි (20dBට වැඩි) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
-  'hnrLowMsg':
-      'සාමාන්‍ය පරාසයට වඩා අඩුයි (20dBට වැඩි විය යුතුයි) — හඬේ noise/breathiness වැඩියි, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
-  'reasonDisclaimer':
-      'මේ reference ranges තියෙන්නේ context එකට විතරයි — model එකේ අනාවැකිය පදනම් වෙන්නේ features 10ම එකතු කරගෙනයි, මේ තුන විතරක් නෙවෙයි.',
+  'jitterNormalMsg':
+      'සාමාන්‍ය පරාසය තුළයි (1.04%ට අඩු) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
+  'jitterHighMsg': 'සාමාන්‍ය පරාසයට වඩා වැඩියි (1.04%ට අඩු විය යුතුයි) — vocal fold vibration එක අනියමිතයි, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
+  'shimmerNormalMsg':
+      'සාමාන්‍ය පරාසය තුළයි (3.81%ට අඩු) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
+  'shimmerHighMsg': 'සාමාන්‍ය පරාසයට වඩා වැඩියි (3.81%ට අඩු විය යුතුයි) — amplitude එකේ ස්ථාවරත්වයක් නැහැ, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
+  'hnrNormalMsg':
+      'සාමාන්‍ය පරාසය තුළයි (20dBට වැඩි) — මෙතනින් PD ලක්ෂණයක් පෙන්වන්නේ නෑ.',
+  'hnrLowMsg': 'සාමාන්‍ය පරාසයට වඩා අඩුයි (20dBට වැඩි විය යුතුයි) — හඬේ noise/breathiness වැඩියි, PD වලදී සාමාන්‍යයෙන් දකින ලක්ෂණයක්.',
+  'reasonDisclaimer': 'මේ reference ranges තියෙන්නේ context එකට විතරයි — model එකේ අනාවැකිය පදනම් වෙන්නේ features 10ම එකතු කරගෙනයි, මේ තුන විතරක් නෙවෙයි.',
   'modalTitle': 'හඬ පරීක්ෂණය',
   'modalInstruction': 'කරුණාකර "අ" ස්වරය mic එකට තත්පර 5ක් ස්ථාවරව කියන්න.',
   'analyzing': 'විශ්ලේෂණය කරමින්...',
@@ -50,13 +64,12 @@ const Map<String, String> slSlStrings = {
   'tapToStart': 'Test එක ආරම්භ කිරීමට mic එක tap කරන්න',
   'pleaseWait': 'මඳක් රැඳී සිටින්න',
   'micPermission': 'මෙම test එක සඳහා mic permission අවශ්‍යයි.',
-  'recordingFailed': 'Recording අසාර්ථකයි - audio captured වුණේ නැහැ. නැවත try කරන්න.',
+  'recordingFailed':
+      'Recording අසාර්ථකයි - audio captured වුණේ නැහැ. නැවත try කරන්න.',
   'analysisComplete': 'විශ්ලේෂණය සම්පූර්ණයි',
   'resultIntro': 'Component 2 ගේ phonation model එකෙන් ලැබුණු සැබෑ ප්‍රතිඵලය (vowel-combined tuned, 82.7% CV accuracy).',
-  'resultIntroReadtext':
-      'Component 2 ගේ ReadText model එකෙන් ලැබුණු සැබෑ ප්‍රතිඵලය (MDVR-KCL English passage recordings වලින් train කරපු, ~78% CV accuracy).',
-  'resultIntroDual':
-      'Task දෙකෙන්ම fuse කරපු ප්‍රතිඵලය: sustained-vowel model එක (82.7% CV accuracy) සහ read-aloud model එක (~78% CV accuracy), average කරලා.',
+  'resultIntroReadtext': 'Component 2 ගේ ReadText model එකෙන් ලැබුණු සැබෑ ප්‍රතිඵලය (MDVR-KCL English passage recordings වලින් train කරපු, ~78% CV accuracy).',
+  'resultIntroDual': 'Task දෙකෙන්ම fuse කරපු ප්‍රතිඵලය: sustained-vowel model එක (82.7% CV accuracy) සහ read-aloud model එක (~78% CV accuracy), average කරලා.',
   'vowelTaskLabel': 'Vowel Task',
   'phraseTaskLabel': 'Phrase Task',
   'modelPrediction': 'Model එකේ අනාවැකිය:',
@@ -65,7 +78,8 @@ const Map<String, String> slSlStrings = {
   'noVoiceDetected': 'හඬ හඳුනාගත නොහැකි විය - recording නිහඬ හෝ ශබ්දය ගොඩක් අඩු විය හැක. නැවත try කරන්න.',
   'modeSegment': 'ක්‍රමය: ස්වර කොටස වෙන් කරගන්නා ලදී',
   'modeWhole': 'ක්‍රමය: මුළු recording එකම measure කරන ලදී',
-  'disclaimer': 'මෙය එක් component එකක screening signal එකක් පමණි, රෝග විනිශ්චයක් නොවේ.',
+  'disclaimer':
+      'මෙය එක් component එකක screening signal එකක් පමණි, රෝග විනිශ්චයක් නොවේ.',
   'closeButton': 'විස්තරාත්මක වාර්තාව බලන්න',
 
   // --- Auth: Login Screen ---
@@ -85,7 +99,8 @@ const Map<String, String> slSlStrings = {
 
   // --- Auth: Register Screen ---
   'registerTitle': 'ගිණුමක් සාදන්න',
-  'registerSubtitle': 'ඔබේ හඬ සෞඛ්‍යය නිරීක්ෂණය ආරම්භ කිරීමට NeuroVox හා එක්වන්න',
+  'registerSubtitle':
+      'ඔබේ හඬ සෞඛ්‍යය නිරීක්ෂණය ආරම්භ කිරීමට NeuroVox හා එක්වන්න',
   'emailLabel': 'විද්‍යුත් තැපෑල',
   'emailHint': 'name@example.com',
   'emailRequired': 'කරුණාකර විද්‍යුත් තැපෑල ඇතුළත් කරන්න',
@@ -115,7 +130,8 @@ const Map<String, String> slSlStrings = {
   'notifications': 'දැනුම්දීම්',
   'noNotifications': 'දැනට නව දැනුම්දීම් නොමැත.',
   'dailyCheckIn': 'දෛනික හඬ පරීක්ෂාව',
-  'dailyCheckInSubtitle': 'අද දින ඔබගේ හඬ ලක්ෂණ නිරීක්ෂණයට තත්පර 30ක් වැය කරන්න',
+  'dailyCheckInSubtitle':
+      'අද දින ඔබගේ හඬ ලක්ෂණ නිරීක්ෂණයට තත්පර 30ක් වැය කරන්න',
   'startCheckIn': 'පරීක්ෂාව ආරම්භ කරන්න',
   'screeningModules': 'පරීක්ෂණ මොඩියුල',
   'viewAll': 'සියල්ල බලන්න',
@@ -135,6 +151,28 @@ const Map<String, String> slSlStrings = {
   // --- Component 3: Speech-Motor (DDK) Test Screen ---
   'motorTitle': 'කථන-චාලක පරීක්ෂණය',
   'motorSubtitle': 'උච්චාරණ සම්බන්ධීකරණය සහ DDK අක්ෂර පුනරාවර්තනය',
+  'ddkPaTaskTitle': 'PA පුනරාවර්තනය',
+  'ddkPaTaskInstruction':
+      'Countdown එක අවසන් වූ විට තත්පර 6ක් “PA” නැවත නැවත කියන්න.',
+  'ddkTaTaskTitle': 'TA පුනරාවර්තනය',
+  'ddkTaTaskInstruction':
+      'Countdown එක අවසන් වූ විට තත්පර 6ක් “TA” නැවත නැවත කියන්න.',
+  'ddkGetReady': 'සූදානම් වන්න. පටිගත කිරීම ආරම්භ වන්නේ',
+  'ddkRecordingPrefix': 'පටිගත කරමින්',
+  'startPaTask': 'PA කාර්යය අරඹන්න',
+  'startTaTask': 'TA කාර්යය අරඹන්න',
+  'meanPdProbability': 'සාමාන්‍ය PD සම්භාවිතාව (විස්තරාත්මක පමණි)',
+  'recordAgain': 'නැවත පටිගත කරන්න',
+  'ddkTwoRecordings': 'කෙටි පටිගත කිරීම් දෙකක්',
+  'ddkCaptured': 'පටිගත කිරීම සම්පූර්ණයි',
+  'ddkAnalyzing': 'පටිගත කිරීම් දෙක විශ්ලේෂණය කරමින්…',
+  'ddkStartsAutomatically': 'පටිගත කිරීම ස්වයංක්‍රීයව ආරම්භ වේ',
+  'ddkKeepRepeating': 'කාලය අවසන් වන තුරු නැවත කියන්න',
+  'ddkResultTitle': 'ඔබේ පටිගත කිරීම්වල ප්‍රතිඵල',
+  'ddkChartSubtitle': 'එක් එක් පටිගත කිරීමෙන් PD සම්භාවිතාව',
+  'ddkPdProbability': 'PD සම්භාවිතාව',
+  'ddkDescriptiveNote':
+      'මෙය මෙම පටිගත කිරීම් සඳහා ආකෘතියේ ප්‍රතිඵලයකි; වෛද්‍ය නිර්ණයක් නොවේ.',
   'ddkRateTitle': 'ඩයඩොකොකයිනෙටික් (DDK) අනුපාතය',
   'secondsRemainingSuffix': 'තත්පර ඉතිරිව ඇත',
   'repeatPatakaPrompt': '"පා-ටා-කා" වේගයෙන් නැවත නැවත කියන්න',
@@ -181,29 +219,38 @@ const Map<String, String> slSlStrings = {
   'reportsTitle': 'වාර්තා සහ අවදානම් විශ්ලේෂණය',
   'reportsSubtitle': 'Multi-modal vocal biomarker fusion ප්‍රතිඵල',
   'finalScorePendingTitle': 'අවසාන ලකුණු Pending',
-  'finalScorePendingDesc':
-      'Fused risk score එකට Phonation සහ Speech-Motor ප්‍රතිඵල දෙකම අවශ්‍යයි. මෙහි බැලීමට ඇගයීම් දෙකම සම්පූර්ණ කරන්න.',
+  'finalScorePendingDesc': 'Fused risk score එකට Phonation සහ Speech-Motor ප්‍රතිඵල දෙකම අවශ්‍යයි. මෙහි බැලීමට ඇගයීම් දෙකම සම්පූර්ණ කරන්න.',
+  'riskTierLowTitle': 'අඩු අවදානම් සංඥා',
+  'riskTierLowDesc': 'test දෙකම healthy speech patterns එකට consistent ව තියෙනවා. immediate concern එකක් නැහැ.',
+  'riskTierModerateTitle': 'Mixed / borderline signals',
+  'riskTierModerateDesc': 'Combined result එක inconclusive. ආයෙත් test කරන්න, හෝ monitor කරගෙන යන්න consider කරන්න.',
+  'riskTierHighTitle': 'ඉහළ අවදානම් සංඥා',
+  'riskTierHighDesc': 'මේකෙන් අදහස් කරන්නේ නැහැ ඔබට Parkinson\'s disease තියෙනවා කියලා - voice/speech changes ට causes ගොඩක් තියෙන්න පුළුවන්. doctor කෙනෙක් ළඟ proper evaluation එකක් කරගන්න එක හොඳයි.',
+  'fusionDiscordantNote': 'Assessment දෙකම වෙනස් directions වලට point කරනවා - මේකෙන් result එකේ uncertainty එක වැඩි වෙනවා.',
   'phonationResultsSectionTitle': 'Phonation Test ප්‍රතිඵල',
   'speechMotorResultsSectionTitle': 'Speech-Motor Test ප්‍රතිඵල',
   'noPhonationResultsYet': 'තවම phonation ප්‍රතිඵල නැත.',
-  'motorResultsNotAvailableDesc': 'තවම available නැත - මෙම ඇගයීම තවමත් සකස් වෙමින් පවතී.',
+  'motorResultsNotAvailableDesc':
+      'තවම available නැත - මෙම ඇගයීම තවමත් සකස් වෙමින් පවතී.',
+  'motorUsePlaceholderButton': 'Placeholder Score එක Use කරන්න',
+  'motorUsePlaceholderNote': 'Placeholder value එකක් - Component 3 (Speech-Motor) තවමත් සකස් වෙමින් පවතී.',
   'vowelTaskFullLabel': 'Vowel Task (Sustained "අ")',
   'phraseTaskFullLabel': 'Phrase Task (Read-Aloud)',
   'phraseTaskNotRun': 'Phrase task එක run කර නැත (vowel-only mode).',
+  'speechMotorTaskFullLabel': 'Speech-Motor Task (DDK Passage Reading)',
 
   'liveMicTestTitle': 'Live Mic Test',
   'notAvailableYetTitle': 'තවම available නැත',
-  'liveMicNotAvailableDesc': 'මෙම ඇගයීම වෙනත් component එකක්, තවමත් නිර්මාණය වෙමින් පවතී.',
+  'liveMicNotAvailableDesc':
+      'මෙම ඇගයීම වෙනත් component එකක්, තවමත් නිර්මාණය වෙමින් පවතී.',
   'motorNotAvailableDesc': 'මෙම ඇගයීම තවමත් සකස් වෙමින් පවතී.',
 
   'skipButton': 'මඟහරින්න',
   'voiceHealthAnalysisTitle': 'Voice Health විශ්ලේෂණය',
-  'voiceHealthAnalysisDesc':
-      'ඔබේ speech acoustic features විශ්ලේෂණය කර, නිවැරදිව subtle vocal patterns හඳුනා ගන්න.',
+  'voiceHealthAnalysisDesc': 'ඔබේ speech acoustic features විශ්ලේෂණය කර, නිවැරදිව subtle vocal patterns හඳුනා ගන්න.',
   'nextButton': 'ඊළඟට',
   'aiPoweredInsightsTitle': 'AI-Powered Insights',
-  'aiPoweredInsightsDesc':
-      'Clinical voice biomarkers, speech stability track කර, intelligent diagnostic health summaries ලබා ගන්න.',
+  'aiPoweredInsightsDesc': 'Clinical voice biomarkers, speech stability track කර, intelligent diagnostic health summaries ලබා ගන්න.',
   'logInButton': 'ලොග් වෙන්න',
   'createNewAccountButton': 'අලුත් ගිණුමක් සාදන්න',
 

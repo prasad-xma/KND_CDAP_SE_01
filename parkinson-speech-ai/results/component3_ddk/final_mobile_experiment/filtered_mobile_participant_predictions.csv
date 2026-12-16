@@ -1,0 +1,9 @@
+participant_id,label_name,label,pd_probability,recordings,predicted_label
+HC_004,HC,0,0.093,2,HC
+HC_009,HC,0,0.11699999999999999,2,HC
+HC_016,HC,0,0.257,2,HC
+HC_020,HC,0,0.083,2,HC
+PD_002,PD,1,0.428,1,HC
+PD_006,PD,1,0.974,2,PD
+PD_012,PD,1,0.435,2,HC
+PD_016,PD,1,0.726,2,PD

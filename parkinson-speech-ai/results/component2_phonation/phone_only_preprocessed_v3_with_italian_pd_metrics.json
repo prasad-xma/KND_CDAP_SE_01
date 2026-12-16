@@ -1,0 +1,49 @@
+{
+  "preprocessing": "v2-16k-merge0.25-win2.0-peak0.9",
+  "note": "Trained on 111 phone-mic recordings across sources: {'Phone_Recorded_PD': 33, 'Phone_Recorded_Healthy': 31, 'Phone_Recorded_Healthy_Italian': 22, 'Phone_Recorded_PD_Italian': 18, 'Local_Healthy_Training': 7}. INCLUDE_PD_ITALIAN=True, INCLUDE_HEALTHY_ITALIAN=True, INCLUDE_LOCAL_HEALTHY_TRAINING=True.",
+  "best_params": {
+    "select__k": "10",
+    "clf__gamma": "0.01",
+    "clf__C": "100",
+    "clf": "SVC(class_weight='balanced', probability=True, random_state=42)"
+  },
+  "cv_accuracy": 0.6936936936936937,
+  "cv_balanced_accuracy": 0.6901960784313725,
+  "classification_report": {
+    "HC": {
+      "precision": 0.7096774193548387,
+      "recall": 0.7333333333333333,
+      "f1-score": 0.7213114754098361,
+      "support": 60.0
+    },
+    "PD": {
+      "precision": 0.673469387755102,
+      "recall": 0.6470588235294118,
+      "f1-score": 0.66,
+      "support": 51.0
+    },
+    "accuracy": 0.6936936936936937,
+    "macro avg": {
+      "precision": 0.6915734035549703,
+      "recall": 0.6901960784313725,
+      "f1-score": 0.6906557377049181,
+      "support": 111.0
+    },
+    "weighted avg": {
+      "precision": 0.6930412967279327,
+      "recall": 0.6936936936936937,
+      "f1-score": 0.6931413380593708,
+      "support": 111.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      44,
+      16
+    ],
+    [
+      18,
+      33
+    ]
+  ]
+}
