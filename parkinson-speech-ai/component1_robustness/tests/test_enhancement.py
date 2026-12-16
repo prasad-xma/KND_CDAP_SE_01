@@ -7,6 +7,9 @@ from component1_robustness.config import load_config
 from component1_robustness.enhancement import METHODS, enhance
 from conftest import true_snr_db
 
+# RNNoise is tested on real recordings in test_rnnoise.py (optional package pyrnnoise).
+SIGNAL_METHODS = [m for m in METHODS if m != "rnnoise"]
+
 SR = 16000
 SEED = load_config()["seed"]
 
@@ -22,21 +25,21 @@ def test_config_default_method_is_supported():
     assert load_config()["enhancement_method"] in METHODS
 
 
-@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("method", SIGNAL_METHODS)
 @pytest.mark.parametrize("n", [SR * 5, SR * 3 + 777])   # include an odd length
 def test_output_length_equals_input(method, n, noisy_vowel_5db):
     y = noisy_vowel_5db[:n]
     assert len(enhance(y, SR, method, SEED)) == n
 
 
-@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("method", SIGNAL_METHODS)
 def test_same_input_twice_identical_output(method, noisy_vowel_5db):
     a = enhance(noisy_vowel_5db, SR, method, SEED)
     b = enhance(noisy_vowel_5db, SR, method, SEED)
     np.testing.assert_array_equal(a, b)
 
 
-@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("method", SIGNAL_METHODS)
 def test_output_is_finite_on_silence(method):
     assert np.all(np.isfinite(enhance(np.zeros(SR * 3), SR, method, SEED)))
 

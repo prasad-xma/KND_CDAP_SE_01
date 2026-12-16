@@ -18,7 +18,9 @@ Which audio is judged and forwarded:
 
 Voice presence (voice_check.py): if the raw take is flat in the speech band (nobody
 started or stopped speaking), a PASS or quality FAIL becomes "no_voice" in a quiet room,
-or "low_snr" when loud steady noise drowned the voice.
+or "low_snr" when loud steady noise drowned the voice. With voice_check.sustained_voice
+enabled (v1.9), a vowel held for the whole take (flat, but one long unbroken voiced
+stretch) still counts as voice.
 
 Enhancement policy (config `enhancement:` section, v1.8; absent = always enhance, as before):
     skip_if_contrast_db_at_least  a take this clean is not processed at all: enhanced.wav is
@@ -50,6 +52,8 @@ import numpy as np
 import soundfile as sf
 
 from common.audio_io import ensure_wav
+from component1_robustness.clinical_measures import (RESEARCH_MIN_SNR_DB, snr_db, steady_segment, voice_measures,
+                                                       voice_to_noise_db, voiced_audio)
 from component1_robustness.config import resolve_path
 from component1_robustness.enhancement import enhance, noise_reference
 from component1_robustness.features_check import compare_features, ddk_features, phonation_features
@@ -57,9 +61,9 @@ from component1_robustness.gate_models import (
     FAIL, PASS, gate_inputs, load_gate_model,
 )
 from component1_robustness.quality_metrics import check_duration
-from component1_robustness.task_check import check_task
+from component1_robustness.task_check import check_task, sustained_voice_metrics
 from component1_robustness.visualise import plot_spectrograms, plot_waveforms
-from component1_robustness.voice_check import OVERRIDABLE_REASONS, check_voice_presence
+from component1_robustness.voice_check import OVERRIDABLE_REASONS, check_voice_presence, sustained_voice_config
 
 TASKS = {"vowel": "component2", "ddk": "component3"}
 # Biomarkers that must survive enhancement: the features of the component that receives the audio.
@@ -79,7 +83,15 @@ USER_MESSAGES = {
     "low_snr": "There is too much background noise. Please record again in a quieter room.",
     "low_quality": "The recording quality is too low. Please record again in a quieter room, close to the microphone.",
     "wrong_task": "We didn't hear one steady \"aaaa\". Please take a breath and say \"aaaa\" in one long, steady sound until the timer ends.",
+    # DDK takes are "pa" and "ta" recorded separately (app's speech-motor test, Component 3's
+    # D1/D2 tasks), so the message names no single syllable pattern.
+    "wrong_task_ddk": "We heard one long held sound, not quick repeated syllables. Please repeat the syllable quickly and clearly (\"pa-pa-pa...\" or \"ta-ta-ta...\") until the timer ends.",
 }
+
+# Capture advice (v1.13): shown when the voice is quiet compared with the room noise.
+# Advice only: it never changes PASS/FAIL.
+CAPTURE_ADVICE_MESSAGE = ("Tip: your voice is quiet compared with the background noise. "
+                          "Next time, hold the phone a little closer to your mouth or speak a little louder.")
 
 REPORT_SCHEMA = {
     "type": "object",
@@ -114,6 +126,8 @@ REPORT_SCHEMA = {
         "voice_check": {"type": ["object", "null"]},
         "task_check": {"type": ["object", "null"]},   # optional: only when task_check is enabled
         "enhancement": {"type": ["object", "null"]},  # optional: only with an `enhancement:` config section
+        "voice_measures": {"type": ["object", "null"]},  # optional: vowel takes with voice_measures.enabled
+        "capture_advice": {"type": ["object", "null"]},  # optional: with capture_advice.enabled and a noise sample
     },
 }
 
@@ -170,21 +184,44 @@ def write_report(report: dict, path: Path) -> None:
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
-def enhance_take(y_raw: np.ndarray, sr: int, contrast_db: float, config: dict) -> tuple[np.ndarray, dict | None]:
-    """(enhanced signal, what was done). Without an `enhancement:` section: always enhance, info None."""
+def highpass_cutoff(config: dict) -> float:
+    """The high-pass cut-off in Hz (enhancement.highpass_hz, default 80)."""
+    return float((config.get("enhancement") or {}).get("highpass_hz", 80.0))
+
+
+def enhance_take(y_raw: np.ndarray, sr: int, contrast_db: float, config: dict,
+                 room: np.ndarray | None = None, snr: float | None = None) -> tuple[np.ndarray, dict | None]:
+    """(enhanced signal, what was done). Without an `enhancement:` section: always enhance, info None.
+
+    With enhancement.room_clip_noise_reduction, a room clip and an estimated SNR below its
+    below_snr_db (vowel takes; the caller passes snr only for those), gentle stationary noise
+    reduction with the room clip as the noise sample follows the configured method.
+    """
     method, seed = config["enhancement_method"], config["seed"]
     policy = config.get("enhancement")
     if not policy:
         return enhance(y_raw, sr, method, seed), None
+    highpass_hz = highpass_cutoff(config)
     skip_db = policy.get("skip_if_contrast_db_at_least")
     info = {"configured_method": method, "applied": True, "method_used": method,
             "skip_if_contrast_db_at_least": skip_db, "speech_band_contrast_db": float(contrast_db),
             "noise_sample_s": None, "note": None}
+    gentle = policy.get("room_clip_noise_reduction")
+    if gentle and room is not None and snr is not None and snr < gentle["below_snr_db"]:
+        first = enhance(y_raw, sr, method, seed, highpass_hz=highpass_hz)
+        room_first = enhance(room, sr, method, seed, highpass_hz=highpass_hz)
+        out = enhance(first, sr, "noisereduce_stationary", seed, noise_ref=room_first,
+                      prop_decrease=float(gentle["prop_decrease"]))
+        info.update(method_used=f"{method} + noisereduce_stationary (room clip)",
+                    noise_sample_s=len(room) / sr,
+                    note=f"estimated SNR {snr:.1f} dB < {gentle['below_snr_db']:g} dB: gentle noise "
+                         f"reduction ({gentle['prop_decrease']:g}) with the room clip")
+        return out, info
     if skip_db is not None and contrast_db >= skip_db:
         info.update(applied=False, method_used="none", note="clean enough: not processed")
         return y_raw.copy(), info
     options = {"prop_decrease": float(policy.get("prop_decrease", 1.0)),
-               "highpass_hz": float(policy.get("highpass_hz", 80.0))}
+               "highpass_hz": highpass_hz}
     if method == "noisereduce_stationary" and policy.get("noise_sample", False):
         noise_ref = noise_reference(y_raw, sr)
         if noise_ref is None:
@@ -196,6 +233,71 @@ def enhance_take(y_raw: np.ndarray, sr: int, contrast_db: float, config: dict) -
     return enhance(y_raw, sr, method, seed, **options), info
 
 
+def load_room_clip(room_audio_path: str | Path | None, sr: int, config: dict) -> np.ndarray | None:
+    """The room check clip (user silent, before the take) at the take's sample rate,
+    without its first room_check.skip_start_s (microphone switching on)."""
+    if room_audio_path is None:
+        return None
+    from component1_robustness.room_check import room_check_config
+    y_room, sr_room = load_standardised(room_audio_path)
+    if sr_room != sr:
+        y_room = librosa.resample(y_room, orig_sr=sr_room, target_sr=sr)
+    y_room = y_room[int(room_check_config(config)["skip_start_s"] * sr):]
+    return y_room if len(y_room) else None
+
+
+def estimate_snr(y_raw: np.ndarray, sr: int, room: np.ndarray | None, highpass_hz: float,
+                 task: str = "vowel") -> dict:
+    """SNR of a take (noise sample: the room clip, else the take's unvoiced parts).
+    Vowel: over its steady part (also returned, for the clinical measures). Pa-ta-ka: over
+    its voiced stretches (the vowels), as it has no steady part.
+
+    Both are measured above the high-pass cut-off (v1.12): on the user's laptop about 80% of
+    a vowel take's energy was rumble below 80 Hz, which swamped the comparison (-8.6 dB
+    reported, about 12-13 dB once the rumble the gate removes anyway is left out).
+    """
+    segment = steady_segment(y_raw, sr) if task == "vowel" else None
+    above = lambda x: enhance(x, sr, "highpass", 0, highpass_hz=highpass_hz)
+    y_hp = above(y_raw)
+    if room is not None:
+        noise, source = above(room), "room_check"
+    else:
+        noise, source = noise_reference(y_hp, sr), "take"
+    snr = snr_db(y_hp, sr, noise, segment) if task == "vowel" else voice_to_noise_db(voiced_audio(y_hp, sr), noise)
+    return {"segment": segment, "snr": snr, "source": None if noise is None else source}
+
+
+def capture_advice(snr_info: dict | None, config: dict) -> dict | None:
+    """'Move closer' advice when the take's SNR is below capture_advice.below_snr_db.
+    None when disabled or the SNR could not be measured. Does not change the decision."""
+    c = config.get("capture_advice") or {}
+    if not c.get("enabled") or snr_info is None or snr_info["snr"] is None:
+        return None
+    advise = snr_info["snr"] < c["below_snr_db"]
+    return {"snr_db": snr_info["snr"], "below_snr_db": c["below_snr_db"], "noise_sample": snr_info["source"],
+            "advise": advise, "message": CAPTURE_ADVICE_MESSAGE if advise else None}
+
+
+def measure_voice(y_raw: np.ndarray, y_forwarded: np.ndarray, sr: int, snr_info: dict) -> dict:
+    """Clinical voice measures (Praat F0, jitter, shimmer, HNR, CPPS) of the raw and the
+    forwarded audio, and the measurement-confidence SNR. Reported only: they do not decide.
+
+    Why not a pass/fail on how much they changed: on the user's laptop takes the 80 Hz
+    high-pass moves shimmer 19.8% -> 15.2% by REMOVING rumble that inflated it, and a
+    before/after check cannot tell such a correction from damage.
+    """
+    segment, snr = snr_info["segment"], snr_info["snr"]
+    return {
+        "segment_s": None if segment is None else [segment[0] / sr, segment[1] / sr],
+        "raw": voice_measures(y_raw, sr, segment) if segment else None,
+        "forwarded": voice_measures(y_forwarded, sr, segment) if segment else None,
+        "snr_db": snr,
+        "snr_noise_sample": snr_info["source"],
+        "research_min_snr_db": RESEARCH_MIN_SNR_DB,
+        "snr_reliable": None if snr is None else snr >= RESEARCH_MIN_SNR_DB,
+    }
+
+
 def user_message(reason: str, config: dict) -> str:
     return USER_MESSAGES.get(reason, "Please record again.").format(
         min=config["min_duration_s"], max=config["max_duration_s"])
@@ -203,11 +305,13 @@ def user_message(reason: str, config: dict) -> str:
 
 # --- The pipeline ------------------------------------------------------------------
 
-def run_gate(audio_path: str | Path, task: str, config: dict, gate=None) -> dict:
+def run_gate(audio_path: str | Path, task: str, config: dict, gate=None,
+             room_audio_path: str | Path | None = None) -> dict:
     """Run Component 1 on one recording; write the output folder and return the report dict.
 
     gate can be passed in to reuse it across many clips; by default it is
-    config["gate_model"].
+    config["gate_model"]. room_audio_path: the room check clip recorded just before
+    the take (optional), used as the noise sample.
     """
     if task not in TASKS:
         raise ValueError(f"task must be one of {list(TASKS)}, got {task!r}")
@@ -221,6 +325,7 @@ def run_gate(audio_path: str | Path, task: str, config: dict, gate=None) -> dict
 
     y_raw, sr = load_standardised(audio_path)   # native sample rate, no resampling
     sf.write(raw_path, y_raw, sr, subtype=WAV_SUBTYPE)
+    room = load_room_clip(room_audio_path, sr, config)
 
     report = {
         "clip_id": clip_id, "task": task, "gate_model": gate.name,
@@ -244,7 +349,18 @@ def run_gate(audio_path: str | Path, task: str, config: dict, gate=None) -> dict
     quality_before = gate_inputs(y_raw, sr, config)
     features_before = extract_features(y_raw, sr)
 
-    y_enh, enhancement = enhance_take(y_raw, sr, quality_before["speech_band_contrast_db"], config)
+    # SNR above the high-pass: for the clinical measures and the room-clip noise reduction
+    # (vowel takes), and for the capture advice (both tasks).
+    measures_on = (config.get("voice_measures") or {}).get("enabled", False)
+    gentle_on = bool((config.get("enhancement") or {}).get("room_clip_noise_reduction"))
+    advice_on = (config.get("capture_advice") or {}).get("enabled", False)
+    snr_info = None
+    if advice_on or (task == "vowel" and (measures_on or gentle_on)):
+        snr_info = estimate_snr(y_raw, sr, room, highpass_cutoff(config), task)
+
+    # gentle noise reduction is for vowel takes only
+    y_enh, enhancement = enhance_take(y_raw, sr, quality_before["speech_band_contrast_db"], config,
+                                      room=room, snr=snr_info["snr"] if snr_info and task == "vowel" else None)
     sf.write(enhanced_path, y_enh, sr, subtype=WAV_SUBTYPE)
     applied = enhancement is None or enhancement["applied"]
 
@@ -256,18 +372,31 @@ def run_gate(audio_path: str | Path, task: str, config: dict, gate=None) -> dict
     preservation = compare_features(features_before, features_after, config[tolerance_key])
 
     use_enhanced = applied and preservation["preserved"]
-    judged = quality_after if use_enhanced else quality_before
+    # The trained gate models learned from RAW recordings (labels.py), so with
+    # gate_judges_raw (v1.11) they judge the raw take; enhancement only cleans what is
+    # forwarded. Judging the high-passed audio shifted their scores (AH studio vowels:
+    # median -15.5 points) and wrongly failed a clean PD vowel (Italian PVS).
+    judged = quality_before if config.get("gate_judges_raw", False) or not use_enhanced else quality_after
     decision = gate.predict(judged)
+
+    # Longest voiced stretch of a vowel take (raw audio), for the voice check's
+    # sustained-voice exception: its length, pitch wobble and clarity.
+    sustained = None
+    if task == "vowel" and sustained_voice_config(config) is not None:
+        sustained = {**sustained_voice_metrics(y_raw, sr), "duration_s": quality_before["duration_s"]}
 
     # Voice presence, on the raw audio: the gate judges quality, not whether anyone is
     # speaking. A flat take is "no_voice" (quiet room) or "low_snr" (loud steady noise),
     # replacing a PASS or a quality FAIL. Duration/clipping/precheck reasons are kept.
-    voice_check = check_voice_presence(quality_before, config)
+    # A vowel held for the whole take is flat too, so with voice_check.sustained_voice
+    # enabled a long, human-wobbling, clear voiced stretch still counts as voice.
+    voice_check = check_voice_presence(quality_before, config, sustained)
     if not voice_check["passed"] and decision["reason"] in OVERRIDABLE_REASONS:
         decision = {"decision": FAIL, "quality_score": 0.0, "reason": voice_check["fail_reason"]}
 
     # Task check, on the raw audio: a good-quality take that is not the task (speech or
-    # gibberish instead of one held "aaaa") is "wrong_task". Only a PASS is replaced.
+    # gibberish instead of one held "aaaa") is "wrong_task"; a held vowel instead of
+    # "pa-ta-ka" is "wrong_task_ddk" (with task_check.ddk enabled). Only a PASS is replaced.
     task_check = check_task(y_raw, sr, task, config)
     if task_check is not None and not task_check["passed"] and decision["decision"] == PASS:
         decision = {"decision": FAIL, "quality_score": 0.0, "reason": task_check["fail_reason"]}
@@ -287,6 +416,11 @@ def run_gate(audio_path: str | Path, task: str, config: dict, gate=None) -> dict
         report["task_check"] = task_check
     if enhancement is not None:
         report["enhancement"] = enhancement
+    advice = capture_advice(snr_info, config)
+    if advice is not None:
+        report["capture_advice"] = advice
+    if snr_info is not None and measures_on and task == "vowel":
+        report["voice_measures"] = measure_voice(y_raw, y_enh if use_enhanced else y_raw, sr, snr_info)
     if decision["decision"] == PASS:
         report.update(
             audio_choice="enhanced" if use_enhanced else "raw",

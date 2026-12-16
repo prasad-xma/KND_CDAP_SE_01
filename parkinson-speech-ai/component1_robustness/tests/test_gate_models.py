@@ -1,20 +1,25 @@
-"""Sanity tests for every available gate model, on synthetic audio only."""
+"""Sanity tests for every available gate model, on synthetic audio (plus the user's real silent takes for the full-gate silence test)."""
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+import soundfile as sf
 
 from component1_robustness.config import load_config
+from component1_robustness.pipeline import run_gate
 from component1_robustness.gate_models import (
     FAIL, GATE_NAMES, PASS, TRAINABLE, Comp1A_RuleBased, gate_inputs, get_gate_model, load_gate_model,
     save_gate_model,
 )
 
-from conftest import as_take, make_vowel
+from conftest import as_take, gate_config, make_vowel
 
 SR = 16000
 CONFIG = load_config()
 AVAILABLE = list(GATE_NAMES)
+REAL_SILENT = Path(__file__).parent / "data" / "real_no_speech"
 TRAINABLE_AVAILABLE = list(TRAINABLE)
 
 
@@ -77,9 +82,29 @@ def test_white_noise_only_fails(name, trained):
 
 
 @pytest.mark.parametrize("name", AVAILABLE)
-def test_silence_fails(name, trained):
-    result = trained[name].predict(_inputs(np.zeros(SR * 5)))
-    assert result == {"decision": FAIL, "quality_score": 0.0, "reason": "no_voice"}
+def test_silence_fails_in_the_full_gate(name, tmp_path):
+    """Digital silence and the user's 6 real silent takes fail "no_voice" with every gate
+    model (the shipped trained models). Since v1.11 that comes from the voice check, not
+    the models' own voice-activity rule: alone, some models pass digital silence."""
+    config = {**gate_config(tmp_path), "gate_model": name}
+    sf.write(tmp_path / "zeros.wav", np.zeros(SR * 4), SR)
+    takes = [(tmp_path / "zeros.wav", "vowel")] + [
+        (p, "ddk" if "ddk" in p.name else "vowel") for p in sorted(REAL_SILENT.glob("*.wav"))]
+    assert len(takes) == 7
+    for path, task in takes:
+        assert run_gate(path, task, config)["reason"] == "no_voice", path.name
+
+
+@pytest.mark.parametrize("name", AVAILABLE)
+def test_voice_activity_rule_applies_only_when_configured(name, trained):
+    """The golden-set config still sets min_voice_activity_pct: the rule must work there."""
+    model, quality = trained[name], _inputs(np.zeros(SR * 5))
+    original = model.config
+    model.config = {**original, "min_voice_activity_pct": 50.0}
+    try:
+        assert model.predict(quality) == {"decision": FAIL, "quality_score": 0.0, "reason": "no_voice"}
+    finally:
+        model.config = original
 
 
 @pytest.mark.parametrize("name", AVAILABLE)

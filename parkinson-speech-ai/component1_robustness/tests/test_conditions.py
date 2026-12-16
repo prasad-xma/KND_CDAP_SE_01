@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from component1_robustness import evaluate_enhancement, experiment
+from component1_robustness import experiment
 from component1_robustness.conditions import CONDITIONS, N_PER_CLASS, condition_rng, degrade, sample_clean_files
 from component1_robustness.config import load_config
 
-SAMPLING_SCRIPTS = [experiment, evaluate_enhancement]
+SAMPLING_SCRIPTS = [experiment]
 
 
 def test_condition_names_unique():
@@ -75,13 +75,6 @@ def test_condition_rng_changes_with_any_input(other):
 
 def test_scripts_share_one_conditions_list():
     assert experiment.CONDITIONS is CONDITIONS
-
-
-def test_enhancement_conditions_are_subset_of_shared_list():
-    shared = dict(CONDITIONS)
-    for name, spec in evaluate_enhancement.ENHANCEMENT_CONDITIONS:
-        assert shared[name] == spec
-    assert "clean" not in dict(evaluate_enhancement.ENHANCEMENT_CONDITIONS)
 
 
 @pytest.fixture
