@@ -29,7 +29,9 @@ class QualityGateApiService {
   /// for Chrome / desktop. Phone: `flutter run --dart-define=API_HOST=<laptop-wifi-ip>`.
   /// Android emulator: `--dart-define=API_HOST=10.0.2.2`.
   static const String _host = String.fromEnvironment('API_HOST', defaultValue: '127.0.0.1');
-  static const String baseUrl = 'http://$_host:8001';
+  // Hosted server: --dart-define=API_BASE=https://<server-name> (Component 1 under /c1).
+  static const String _apiBase = String.fromEnvironment('API_BASE');
+  static const String baseUrl = _apiBase == '' ? 'http://$_host:8001' : '$_apiBase/c1';
 
   static const Duration _timeout = Duration(seconds: 60);
 

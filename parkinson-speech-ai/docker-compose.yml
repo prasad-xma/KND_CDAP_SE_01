@@ -1,0 +1,40 @@
+# The three API servers behind one HTTPS address (Caddy).
+#   https://<DOMAIN>/c1/...  Component 1 quality gate
+#   https://<DOMAIN>/c2/...  Component 2 phonation
+#   https://<DOMAIN>/c3/...  Component 3 DDK
+# Start:  DOMAIN=<name>.<region>.cloudapp.azure.com docker compose up -d --build
+# Local test without HTTPS:  DOMAIN=:80 docker compose up -d --build
+services:
+  gate:
+    build: .
+    image: neurovox-api
+    command: uvicorn component1_robustness.api:app --host 0.0.0.0 --port 8001
+    restart: unless-stopped
+
+  phonation:
+    build: .
+    image: neurovox-api
+    command: uvicorn component2_phonation.api:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+
+  ddk:
+    build: .
+    image: neurovox-api
+    command: uvicorn component3_ddk.api:app --host 0.0.0.0 --port 8002
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [gate, phonation, ddk]
+
+volumes:
+  caddy_data:   # keeps the HTTPS certificate across restarts
