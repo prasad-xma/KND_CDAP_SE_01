@@ -10,9 +10,11 @@ class DdkApiService {
   // Same API_HOST define as the other services, so one flag points the phone
   // at the laptop: flutter run --dart-define=API_HOST=<laptop-wifi-ip>
   static const String _host = String.fromEnvironment('API_HOST', defaultValue: '127.0.0.1');
+  static const String _apiBase = String.fromEnvironment('API_BASE');
   static const String baseUrl = String.fromEnvironment(
     'DDK_API_BASE_URL',
-    defaultValue: 'http://$_host:8002',
+    // Hosted server: --dart-define=API_BASE=https://<server-name> (Component 3 under /c3).
+    defaultValue: _apiBase == '' ? 'http://$_host:8002' : '$_apiBase/c3',
   );
 
   static Future<DdkResult> screenDualRecording({
