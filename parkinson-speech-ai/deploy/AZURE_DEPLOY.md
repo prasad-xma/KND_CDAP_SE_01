@@ -1,7 +1,8 @@
-# Deploying the three API servers on an Azure VM
+# Running the API servers on Azure
 
-Result: one HTTPS address, for example
-`https://neurovox-sliit.southeastasia.cloudapp.azure.com`, serving
+The three servers run on one Azure VM behind Caddy, which gives HTTPS.
+
+Live address: `https://neurovox-sliit.eastasia.cloudapp.azure.com`
 
 | Path | Server |
 |---|---|
@@ -9,155 +10,147 @@ Result: one HTTPS address, for example
 | `/c2/...` | Component 2 phonation |
 | `/c3/...` | Component 3 DDK |
 
-The app points at it with `--dart-define=API_BASE=https://<that address>`.
+The VM is not on all the time. If the address does not open, the VM is
+probably stopped (see "Start and stop" below).
 
-Cost: a B2s VM (2 vCPU, 4 GB RAM) is about USD 30-35 a month from the
-Azure for Students credit. **Stop the VM when nobody is testing** (step 9).
+## Current setup
 
-## 1. Create the VM
-
-Azure portal → search **Virtual machines** → **Create** → **Azure virtual machine**.
-
-**Basics** tab:
-
-| Field | Value |
+| Item | Value |
 |---|---|
-| Subscription | Azure for Students |
-| Resource group | Create new: `neurovox-rg` |
-| Virtual machine name | `neurovox-vm` |
-| Region | Southeast Asia or Central India (closest to Sri Lanka). If the region is refused, pick one the page allows. |
-| Availability options | No infrastructure redundancy required |
-| Security type | Standard |
-| Image | Ubuntu Server 24.04 LTS - x64 Gen2 |
-| Size | **Standard_B2s** (2 vCPUs, 4 GiB) — "See all sizes" if it is not listed |
-| Authentication type | Password (simplest) — username `azureuser`, a strong password you keep safe |
-| Public inbound ports | Allow selected ports: **SSH (22), HTTP (80), HTTPS (443)** |
+| Subscription | Azure for Students (USD 100 credit, no card) |
+| Resource group | `neurovox-rg2` |
+| VM | `neurovox-vm`, Standard_B2als_v2 (2 vCPU, 4 GB RAM) |
+| Region | East Asia |
+| OS | Ubuntu 24.04, Standard SSD |
+| Open ports | 22, 80, 443 |
+| DNS name | `neurovox-sliit.eastasia.cloudapp.azure.com` |
+| Auto-shutdown | every day 23:00 Sri Lanka time (17:30 UTC) |
 
-**Disks** tab: OS disk type **Standard SSD**, default size is fine.
+The student subscription only allows these regions: `japaneast`,
+`koreacentral`, `indiasouthcentral`, `eastasia`, `indonesiacentral`.
+We used East Asia because auto-shutdown could not be saved in
+India South Central.
 
-Leave the other tabs as they are → **Review + create** → **Create**. Takes 1-2 minutes.
+## Start and stop
 
-## 2. Give it a DNS name (needed for HTTPS)
+Portal: https://portal.azure.com → search `neurovox-vm`.
 
-VM page → **Overview** → next to "DNS name" click **Not configured**
-(or **Settings → Configuration**) → DNS name label: `neurovox-sliit`
-(any free name) → **Save**.
+- **Start** before testing. After 1-2 minutes open
+  `https://neurovox-sliit.eastasia.cloudapp.azure.com/c2/health`.
+  If it answers, the app can be used. The containers start by themselves,
+  so no SSH is needed.
+- **Stop** after testing. The status must say **Stopped (deallocated)**.
+- Auto-shutdown stops the VM at 23:00 but it does **not** start it again
+  in the morning.
 
-The full name is shown, e.g. `neurovox-sliit.southeastasia.cloudapp.azure.com`.
-This is `<DOMAIN>` below. It stays the same when the VM is stopped and started.
+Teammates can start the VM themselves if they are given the
+**Virtual Machine Contributor** role (VM page → Access control (IAM)).
 
-## 3. Optional but recommended: auto-shutdown
+## Cost
 
-VM page → **Operations → Auto-shutdown** → On, e.g. 23:00, time zone
-(UTC+05:30) Sri Jayawardenepura, your email for a notice → **Save**.
-The VM then never runs all night by mistake.
+Azure charges for the time the VM is running, not for how many tests we do.
 
-## 4. Connect to the VM
+| Item | Cost |
+|---|---|
+| VM running | about USD 0.025 per hour |
+| Disk | about USD 2 per month (also when stopped) |
+| Public IP | about USD 3.6 per month (also when stopped) |
+| Data out | first 100 GB per month free |
 
-On the laptop (PowerShell):
+On all the time this is about USD 24 a month, so the credit lasts about
+4 months. Stopping it when not used makes it last much longer. The credit
+expires one year after sign-up. Check Cost Management → Cost analysis to
+see real numbers.
+
+## Setting it up again from scratch
+
+### 1. Create the VM (Azure Cloud Shell, Bash)
+
+Open Cloud Shell from the portal top bar.
 
 ```
-ssh azureuser@<DOMAIN>
+az group create -n neurovox-rg2 -l eastasia
+
+az vm create -g neurovox-rg2 -n neurovox-vm \
+  --image Ubuntu2404 --size Standard_B2als_v2 \
+  --admin-username azureuser --authentication-type password \
+  --storage-sku StandardSSD_LRS \
+  --public-ip-address-dns-name neurovox-sliit --nsg-rule SSH
+
+az vm open-port -g neurovox-rg2 -n neurovox-vm --port 80,443 --priority 1010
+
+az vm auto-shutdown -g neurovox-rg2 -n neurovox-vm --time 1730 --email <your email>
 ```
 
-Type `yes` the first time, then the password.
+`az vm create` asks for a password. Keep it somewhere safe, it is not
+stored in this repo. If the DNS name is taken, use another one and change
+`<DOMAIN>` below to match.
 
-## 5. Install Docker (once)
-
-On the VM:
+### 2. Install Docker
 
 ```
+ssh azureuser@neurovox-sliit.eastasia.cloudapp.azure.com
 curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker $USER
 exit
 ```
 
-Connect again (step 4) so the group change applies, then check:
+SSH in again so the group change works, then check with
+`docker run --rm hello-world`.
 
-```
-docker run --rm hello-world
-```
+### 3. Get the code and start
 
-## 6. Get the code
-
-The repository is private, so git needs a GitHub token:
-GitHub → Settings → Developer settings → Personal access tokens →
-Fine-grained → only this repository, **Contents: Read-only**.
+The repo is public, so no token is needed.
 
 ```
 git clone https://github.com/prasad-xma/KND_CDAP_SE_01.git
 cd KND_CDAP_SE_01/parkinson-speech-ai
+DOMAIN=neurovox-sliit.eastasia.cloudapp.azure.com docker compose up -d --build
 ```
 
-Username: your GitHub username. Password: the token (not your GitHub password).
-
-The trained models in `models/` come with the repository. Check:
+The first build takes about 5-10 minutes. Then:
 
 ```
-ls models/component2_phonation_phone_only_preprocessed.joblib
+docker compose ps           # gate, phonation, ddk and caddy should be Up
+docker compose logs caddy   # should say the certificate was obtained
 ```
 
-## 7. Start the servers
-
-```
-DOMAIN=<DOMAIN> docker compose up -d --build
-```
-
-The first build takes 5-10 minutes. Then:
-
-```
-docker compose ps          # four containers, all "running"
-docker compose logs caddy  # look for "certificate obtained successfully"
-```
-
-From the laptop browser:
+Check from a browser:
 
 - `https://<DOMAIN>/c1/health`
-- `https://<DOMAIN>/c2/health`  → `"model_found": true`
+- `https://<DOMAIN>/c2/health` (should show `"model_found": true`)
 - `https://<DOMAIN>/c3/health`
 
-## 8. Point the app at it
+## Updating after code changes
 
 ```
-cd neurovox
-flutter run --dart-define=API_BASE=https://<DOMAIN> --dart-define=QUALITY_GATE=true
-```
-
-Or build an APK to install on any phone:
-
-```
-flutter build apk --release --dart-define=API_BASE=https://<DOMAIN> --dart-define=QUALITY_GATE=true
-```
-
-The phone no longer needs to be on the laptop's Wi-Fi.
-
-## 9. Stop / start (to save credit)
-
-- **Stop:** VM page → **Stop**. Status must say **Stopped (deallocated)**;
-  only then is the VM not charged (the disk costs about USD 1-2 a month).
-- **Start:** VM page → **Start**. Docker restarts the servers by itself after
-  about a minute; the DNS name and the certificate stay the same.
-
-## 10. Update after code changes
-
-```
-ssh azureuser@<DOMAIN>
+ssh azureuser@neurovox-sliit.eastasia.cloudapp.azure.com
 cd KND_CDAP_SE_01/parkinson-speech-ai
 git pull
-DOMAIN=<DOMAIN> docker compose up -d --build
+DOMAIN=neurovox-sliit.eastasia.cloudapp.azure.com docker compose up -d --build
 ```
 
-## Privacy note
+## Pointing the app at the server
 
-Recordings are only held in temporary files while a request is scored; the
-image contains no dataset audio (`.dockerignore`). Do not add a volume or
-logging that keeps uploaded audio without the users' consent.
+See `neurovox/README.md`. In short, build with
+`--dart-define=API_BASE=https://neurovox-sliit.eastasia.cloudapp.azure.com`.
 
-## If something fails
+## Privacy
 
-| Problem | Check |
+Uploaded recordings are only kept in temp files while a request is
+processed. The Docker image has no dataset audio (see `.dockerignore`).
+Do not add volumes or logging that save uploaded audio without consent.
+
+The API has no login check yet, so anyone with the address can call it.
+
+## Problems we hit
+
+| Problem | Fix |
 |---|---|
-| `https://<DOMAIN>` does not open | Ports 80/443 open? VM page → Networking → inbound rules |
-| No certificate in `docker compose logs caddy` | DNS name set (step 2) and exactly the same as `DOMAIN` |
+| Deployment fails with `RequestDisallowedByAzure` | Region not allowed for student accounts. Use one from the list above. |
+| Chosen size not available | Try another allowed region, or another B-series size |
+| Auto-shutdown Save button disabled / `InvalidScheduleLocation` | Happened in India South Central. Moving to East Asia fixed it. |
+| Address does not open | VM stopped, or ports 80/443 not open (VM → Networking) |
+| No certificate in caddy logs | `DOMAIN` must match the DNS name exactly |
 | A server keeps restarting | `docker compose logs phonation` (or `gate` / `ddk`) |
-| Out of memory | `free -h`; the three servers need about 2 GB, B2s has 4 GB |
+| Out of memory | `free -h`. The servers use about 1 GB of the 4 GB. |
