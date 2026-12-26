@@ -2,7 +2,7 @@
 # Fixed by the developer; the end user never edits this file.
 # All paths are relative to the repo root (parkinson-speech-ai/).
 
-config_version: v1.8                 # v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
+config_version: v1.14                 # v1.14: sustained-voice HNR guard 5 -> 4 dB (a real rough PD vowel at ~4.5 dB was rejected). v1.13: capture_advice ("move closer" tip below 20 dB SNR, advice only). v1.12: vowel SNR measured above the 80 Hz high-pass (laptop rumble gave -8.6 dB). v1.11: voice-activity >= 50% reject rule removed (rejected real pa-ta-ka); gate model judges the raw take (gate_judges_raw). v1.10: room check clip as noise sample (gentle noise reduction below 15 dB SNR), voice_measures in report.json. v1.9: voice_check.sustained_voice (held vowels no longer "low_snr"). v1.8: enhancement = 80 Hz high-pass (was noisereduce_nonstationary); enhancement policy section.
                                      # v1.7: task check (one steady "aaaa", not speech/gibberish) -> "wrong_task".
                                      # v1.6: labels by Component 2 answer (not placeholder feature tolerances); gate threshold tuned for <= 10% good recordings rejected.
                                      # v1.5: comp1-A on speech-band contrast (replaces reliable_db SNR/HNR rule); voice check on contrast + level.
@@ -21,7 +21,15 @@ max_duration_s: 5.0                # = the app's 5 s recording timer; takes that
 # Quality thresholds
 comp1a_pass_db: 10.0          # comp1-A (v1.5): PASS when speech-band contrast >= this. PLACEHOLDER (real voice: 11-15 dB)
 max_clipping_pct: 1.0         # max % of samples at full scale
-min_voice_activity_pct: 50.0  # PLACEHOLDER — calibrated in a later part
+# v1.11: the old "voice activity >= 50%" rule (min_voice_activity_pct) is removed. On real takes
+# it never caught silence (the user's 6 silent takes measure 96-98% "activity": room noise counts)
+# but rejected 58 of 100 real Italian PVS pa/ta takes and 1 of 44 healthy vowels as "no_voice"
+# (syllable gaps and the pause before speaking). Silence is caught by voice_check below.
+
+# v1.11: the gate model judges the RAW take, as it was trained (labels.py: raw recordings).
+# Judging the high-passed audio shifted scores (AH studio vowels: median -15.5, down to -35)
+# and wrongly failed 1 of 99 real Italian PVS vowels (clean PD voice, 25.9 raw -> 19.6).
+gate_judges_raw: true
 
 # Voice presence check (component1_robustness/voice_check.py), on the raw audio.
 # Flat speech band = nobody started/stopped speaking. PLACEHOLDERS from 13 labelled
@@ -29,6 +37,18 @@ min_voice_activity_pct: 50.0  # PLACEHOLDER — calibrated in a later part
 voice_check:
   min_speech_band_contrast_db: 6.0   # below this the take is flat
   no_voice_max_level_dbfs: -30.0     # flat AND quieter than this -> no_voice; louder -> low_snr
+  # v1.9 sustained-voice exception (vowel only): a vowel held for the whole take has no
+  # quiet part, so it looks flat. 40 of 81 real AH vowels were flat (wrongly "low_snr");
+  # they had one voiced stretch of 1.48-6.88 s covering 83-99% of the take, pitch spread
+  # 0.12-6.56 semitones and HNR 8.7-23.3 dB. The 6 silent app takes had <= 0.94 s covering
+  # <= 19%; the test hum had spread 0.035; a vowel in 0 dB noise had HNR 1.7 dB.
+  # PLACEHOLDERS: hum/noise cases are synthetic test signals; recheck on real fans/hum.
+  sustained_voice:
+    enabled: true
+    min_longest_voiced_s: 1.2        # one unbroken voiced stretch at least this long
+    min_coverage: 0.5                # ... covering at least this share of the take
+    min_pitch_spread_semitones: 0.08 # ... whose pitch wobbles like a human voice (hum does not)
+    min_hnr_db: 4.0                  # ... and is clear, not drowned in noise (v1.14: was 5; a rough PD vowel measured ~4.5, a vowel in 0 dB noise 1.7)
 
 # Task check (component1_robustness/task_check.py), on the raw audio: did the user do the
 # task? Vowel: one unbroken voiced stretch that is most of the voicing in the take.
@@ -40,6 +60,15 @@ task_check:
   vowel:
     min_longest_voiced_s: 1.0    # seconds of one held, unbroken voiced sound
     min_voiced_share: 0.5        # that stretch / all voiced time in the take
+  # v1.9 DDK: "pa-ta-ka" never has one long voiced stretch (p/t/k stop the voice). A held
+  # vowel in the DDK step -> "wrong_task_ddk". Real takes 2026-12-15: 6 pa-ta-ka had
+  # 0.50-1.53 s covering 6-30% (none rejected); 16 app vowels 52-100% and 81 AH vowels
+  # 48-100% (16/16 and 76/81 caught). PLACEHOLDERS: no Parkinson's pa-ta-ka or talking yet.
+  ddk:
+    enabled: true
+    min_held_voiced_s: 1.2       # held vowel: one voiced stretch at least this long
+    min_held_coverage: 0.45      # ... covering at least this share of the take
+    max_held_beat_rate_hz: 3.0   # ... with fewer syllable beats per second than this
 
 # Enhancement and gate model
 # Enhancement. v1.8: 80 Hz high-pass, chosen by compare_enhancement.py (81 real vowels,
@@ -67,6 +96,15 @@ enhancement:
   prop_decrease: 1.0             # noisereduce only: share of the noise estimate removed
   noise_sample: true             # noisereduce_stationary only: noise profile from the take's non-voiced parts
   fallback_method: highpass      # used when the take has no non-voiced part to sample
+  # Vowel takes with a room check clip and an estimated SNR below below_snr_db: after the
+  # high-pass, gentle stationary noise reduction with the room clip as the noise sample.
+  # compare_enhancement.py (40 studio vowels + real room noise, judged vs the clean original):
+  # at 10 / 5 dB it moved eGeMAPS closer on 92.5% / 95% of takes (high-pass alone 90% / 95%)
+  # with the smallest distance (0.26 / 0.36 vs 0.29 / 0.42); at 20 / 30 dB the high-pass alone
+  # was better, hence the 15 dB switch. Full strength (1.0) moved eGeMAPS further on 15-65%.
+  room_clip_noise_reduction:
+    below_snr_db: 15.0
+    prop_decrease: 0.5
 
 # Max allowed relative change (|after - before| / |before|) for a
 # biomarker to count as "preserved" after enhancement.
@@ -113,9 +151,60 @@ benchmark:
   # Previous comp1-A result (old per-condition labels), shown next to the new numbers.
   previous_metrics_file: quality_gate_validation_metrics.json
 
+# Clinical voice measures in report.json (clinical_measures.py; vowel takes): Praat F0, jitter,
+# shimmer, HNR, CPPS of the raw and forwarded audio, and the SNR vs the 30 dB voice research
+# needs for reliable jitter/shimmer (noise sample: the room check clip if sent, else the take's
+# unvoiced parts). Reported only, they do not change the decision.
+voice_measures:
+  enabled: true
+
+# Enhancement evaluation (component1_robustness/compare_enhancement.py): every method vs the
+# CLEAN original take, judged by Praat clinical measures (F0, jitter, shimmer, HNR, CPPS),
+# eGeMAPS and SI-SDR/STOI/PESQ - not by Component 2 or 3. Real takes (media_benchmark.takes)
+# mixed with real room noise, music and talking. 30 dB: the SNR voice research needs for
+# reliable jitter/shimmer.
+enhancement_evaluation:
+  levels_db: [30, 20, 10, 5]   # voice-to-noise
+  # Clean vowel references: studio recordings. Not the app takes: the laptop mic adds strong
+  # rumble below 80 Hz (inflates shimmer ~5 % points), so they are not "clean".
+  reference_takes: ["data/vowel_task/raw/*_AH/*.wav"]
+  max_takes: 40                # keeps the run ~25 min
+
+# Room check (component1_robustness/room_check.py, POST /quality/room_check): a clip of the
+# room recorded with the user silent, BEFORE the take. Reuses voice_check's contrast and level
+# limits: contrast >= 6 dB -> "room_sound" (TV/music/talking), flat but >= -30 dBFS -> "room_noisy".
+# Real 2 s windows: 6 silent app takes 1.7-5.4 dB (pass); talking >= 19.2 dB (caught); music
+# mostly caught (orchestral 12% / jazz 2% of windows below 6 dB). PLACEHOLDER: one laptop mic.
+room_check:
+  skip_start_s: 0.3      # the microphone switching on measured 16-17 dB in 2 of 6 silent takes
+  min_duration_s: 1.5    # seconds left after the skip
+
+# Real media benchmark (component1_robustness/media_benchmark.py): REAL clean takes mixed
+# with REAL music and people talking (TV / YouTube in the room), run through the full gate.
+media_benchmark:
+  takes:
+    vowel:
+      - data/component1_real_takes/vowel/*.wav                  # the user's app takes
+      - component1_robustness/tests/data/real_voice/vowel_*.wav
+      - data/vowel_task/raw/*_AH/*.wav                          # AH dataset vowels
+    ddk:
+      - data/component1_real_takes/ddk/*.wav                    # the user's app "pa-ta-ka" takes
+      - component1_robustness/tests/data/real_voice/ddk_*.wav
+  media_dir: data/component1_media       # music/ and speech/ (sources in its README.md)
+  levels_db: [20, 10, 5, 0, -5]          # voice-to-media: +20 = media far below the voice, -5 = louder
+
 paths:
   models: models
   results: results/component1_robustness
   outputs: outputs/component1
   raw_data: data/vowel_task/raw
   component2_model: models/component2_phonation_vowel_combined_rf.joblib
+
+# Capture advice (v1.13): a "hold the phone closer / speak a little louder" tip in the
+# report when the take's SNR above the high-pass (vs the room clip, else the take's own
+# pauses) is below below_snr_db. Advice only: never changes PASS/FAIL. 20 dB: the user's
+# laptop takes measured 12-17 dB (voice about -38 dBFS above 80 Hz); the research minimum
+# for reliable voice measures is 30 dB.
+capture_advice:
+  enabled: true
+  below_snr_db: 20.0

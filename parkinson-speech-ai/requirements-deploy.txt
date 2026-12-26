@@ -1,0 +1,20 @@
+# Packages the three API servers need at run time (no training/test tools).
+# Versions pinned to the ones the models were trained and tested with:
+# a different scikit-learn can fail to load the saved .joblib models.
+librosa==1.0.0
+praat-parselmouth==0.4.7
+soundfile==0.14.0
+scikit-learn==1.9.0
+scipy==1.18.1
+numba==0.67.0
+numpy==2.5.2
+pandas==3.0.5
+joblib==1.5.3
+imageio-ffmpeg==0.6.0
+noisereduce==3.0.3
+matplotlib==3.11.1
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+PyYAML==6.0.3
+jsonschema==4.26.0

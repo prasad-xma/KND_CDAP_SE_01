@@ -41,7 +41,10 @@ class PhonationApiService {
   // Laptop address. Default works for Chrome/desktop on the same machine.
   // On a phone: flutter run --dart-define=API_HOST=<laptop-wifi-ip>
   static const String _host = String.fromEnvironment('API_HOST', defaultValue: '127.0.0.1');
-  static const String baseUrl = 'http://$_host:8000';
+  // Hosted server: flutter run --dart-define=API_BASE=https://<server-name>
+  // (the reverse proxy serves Component 2 under /c2). Empty = laptop ports.
+  static const String _apiBase = String.fromEnvironment('API_BASE');
+  static const String baseUrl = _apiBase == '' ? 'http://$_host:8000' : '$_apiBase/c2';
 
   static Future<PhonationResult> screenVowelRecording(
     String filePath, {

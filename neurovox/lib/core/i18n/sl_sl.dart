@@ -124,6 +124,21 @@ const Map<String, String> slSlStrings = {
   'signInLink': 'ඇතුල් වන්න',
   'accountCreated': 'ගිණුම සාර්ථකව සාදන ලදී!',
 
+  // --- Auth: Firebase messages ---
+  'authInvalidCredentials': 'ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි',
+  'authEmailInUse': 'මෙම ඊමේල් ලිපිනයට දැනටමත් ගිණුමක් ඇත',
+  'authWeakPassword': 'මුරපදය ප්‍රමාණවත් තරම් ශක්තිමත් නැත',
+  'authUserDisabled': 'මෙම ගිණුම අක්‍රිය කර ඇත',
+  'authTooManyRequests': 'උත්සාහයන් වැඩියි. මඳ වේලාවකින් නැවත උත්සාහ කරන්න',
+  'authNetworkError': 'අන්තර්ජාල සම්බන්ධතාවයක් නැත. නැවත උත්සාහ කරන්න',
+  'authUnknownError': 'යම් දෝෂයක් ඇති විය. නැවත උත්සාහ කරන්න',
+  'enterEmailForReset': 'පළමුව ඉහත ඔබගේ ඊමේල් ලිපිනය ඇතුළත් කරන්න',
+  'resetEmailSent': 'මෙම ඊමේල් එකට ගිණුමක් ඇත්නම්, මුරපදය යළි සැකසීමේ සබැඳියක් යවා ඇත',
+  'logoutTitle': 'ගිණුමෙන් ඉවත් වන්නද?',
+  'logoutMessage': 'ඔබට නැවත ඇතුළු වීමට සිදුවේ.',
+  'logoutButton': 'ඉවත් වන්න',
+  'cancelButton': 'අවලංගු කරන්න',
+
   // --- Home Screen ---
   'hello': 'ආයුබෝවන්',
   'vocalDashboard': 'හඬ සෞඛ්‍ය උපකරණ පුවරුව',

@@ -1,0 +1,20 @@
+# Keep the image small and free of recordings: no audio data, results,
+# notebooks, documents or local environments go into it.
+.venv/
+**/__pycache__/
+**/.pytest_cache/
+.git/
+data/
+results/
+outputs/
+docs/
+notebooks/
+**/notebooks/
+**/tests/
+deploy/.env
+*.zip
+*.wav
+*.m4a
+*.mp3
+*.ogg
+*.mp4

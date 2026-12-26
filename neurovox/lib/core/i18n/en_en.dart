@@ -122,6 +122,21 @@ const Map<String, String> enEnStrings = {
   'signInLink': 'Sign In',
   'accountCreated': 'Account created successfully!',
 
+  // --- Auth: Firebase messages ---
+  'authInvalidCredentials': 'Incorrect email or password',
+  'authEmailInUse': 'An account already exists for this email',
+  'authWeakPassword': 'Password is too weak',
+  'authUserDisabled': 'This account has been disabled',
+  'authTooManyRequests': 'Too many attempts. Please wait and try again',
+  'authNetworkError': 'No internet connection. Please try again',
+  'authUnknownError': 'Something went wrong. Please try again',
+  'enterEmailForReset': 'Enter your email above first',
+  'resetEmailSent': 'If this email has an account, a reset link has been sent',
+  'logoutTitle': 'Log out?',
+  'logoutMessage': 'You will need to sign in again.',
+  'logoutButton': 'Log Out',
+  'cancelButton': 'Cancel',
+
   // --- Home Screen ---
   'hello': 'Hello',
   'vocalDashboard': 'Vocal Health Dashboard',

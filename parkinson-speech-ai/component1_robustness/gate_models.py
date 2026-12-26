@@ -9,7 +9,9 @@ Shared interface (every model):
 Every model first applies the same hard rules, in this order:
     duration outside [min_duration_s, max_duration_s] -> FAIL "too_short"/"too_long"
     clipping_pct > max_clipping_pct                    -> FAIL "clipped"
-    voice_activity_pct < min_voice_activity_pct        -> FAIL "no_voice"
+    voice_activity_pct < min_voice_activity_pct        -> FAIL "no_voice"   (only if the config sets it:
+        removed from component1.yaml in v1.11, it rejected real pa-ta-ka and caught no silence;
+        the golden-set config keeps it as a frozen reference)
 Only then does the model itself decide.
 
 Models:
@@ -89,7 +91,7 @@ class GateModel:
             return _result(FAIL, 0.0, reason)
         if quality["clipping_pct"] > c["max_clipping_pct"]:
             return _result(FAIL, 0.0, "clipped")
-        if quality["voice_activity_pct"] < c["min_voice_activity_pct"]:
+        if "min_voice_activity_pct" in c and quality["voice_activity_pct"] < c["min_voice_activity_pct"]:
             return _result(FAIL, 0.0, "no_voice")
         return None
 

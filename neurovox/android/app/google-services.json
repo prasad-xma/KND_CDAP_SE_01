@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "697625106986",
+    "project_id": "neurovox-8f9bd",
+    "storage_bucket": "neurovox-8f9bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:697625106986:android:9f310b1f3c2b7668dc4153",
+        "android_client_info": {
+          "package_name": "com.example.neurovox"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyLJFngHAANKT5ulPqnA9TI7QV2t6AaK0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

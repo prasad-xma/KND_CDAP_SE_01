@@ -1,12 +1,22 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'core/services/auth_service.dart';
+import 'screens/home_screen.dart';
 import 'screens/splash_screen.dart';
 
-void main() {
-  runApp(const NeuroVoxApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  final String? userName = await AuthService.instance.restoreSession();
+  runApp(NeuroVoxApp(
+    home: userName == null ? const SplashScreen() : HomeScreen(userName: userName),
+  ));
 }
 
 class NeuroVoxApp extends StatelessWidget {
-  const NeuroVoxApp({super.key});
+  final Widget home;
+
+  const NeuroVoxApp({super.key, this.home = const SplashScreen()});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +31,7 @@ class NeuroVoxApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const SplashScreen(),
+      home: home,
     );
   }
 }

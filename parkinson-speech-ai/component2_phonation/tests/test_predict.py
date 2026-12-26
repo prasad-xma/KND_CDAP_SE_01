@@ -42,6 +42,28 @@ def test_predict_on_silence_raises_value_error(tmp_path):
         predict(path, model_path=VOWEL_COMBINED_TUNED_PATH)
 
 
+def test_balance_probability_maps_training_prior_to_half():
+    from component2_phonation.predict import balance_probability
+
+    # A probability equal to the training PD share means "no evidence either way".
+    assert balance_probability(0.355, 0.355) == pytest.approx(0.5)
+    assert balance_probability(0.45, 0.355) > 0.5
+    assert balance_probability(0.2, 0.355) < 0.5
+    assert balance_probability(0.6, 0.5) == pytest.approx(0.6)
+
+
+def test_phone_model_label_matches_probability(tmp_path):
+    from component2_phonation.preprocessing import preprocess_vowel
+
+    phone_model = os.path.join(REPO_ROOT, "models", "component2_phonation_phone_only_preprocessed.joblib")
+    clip, _ = preprocess_vowel(_write_wav(tmp_path, make_vowel(duration_s=3.0)))
+    try:
+        result = predict(clip, model_path=phone_model)
+    finally:
+        os.remove(clip)
+    assert (result["prediction"] == "PD") == (result["probability_pd"] >= 0.5)
+
+
 def test_model_path_for_readtext_matches_the_file_api_uses():
     assert model_path_for("readtext") == os.path.join(
         REPO_ROOT, "models", "component2_phonation_readtext_rf.joblib"

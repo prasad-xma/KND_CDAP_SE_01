@@ -1,0 +1,20 @@
+# With a real domain name Caddy gets and renews the HTTPS certificate itself.
+{$DOMAIN} {
+	# Recordings are a few seconds long; 20 MB is plenty.
+	request_body {
+		max_size 20MB
+	}
+
+	handle_path /c1/* {
+		reverse_proxy gate:8001
+	}
+	handle_path /c2/* {
+		reverse_proxy phonation:8000
+	}
+	handle_path /c3/* {
+		reverse_proxy ddk:8002
+	}
+	handle {
+		respond "NeuroVox API: /c1 quality gate, /c2 phonation, /c3 DDK" 200
+	}
+}

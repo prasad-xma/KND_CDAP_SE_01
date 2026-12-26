@@ -2,7 +2,8 @@
 //
 // Shared by the Live Mic Test screen (live_gate_check_screen.dart) and the
 // 2-step test screen (guided_test_screen.dart), so the recording, countdown and
-// stop logic exist once.
+// stop logic exist once. The room check uses it too, with a shorter countdown
+// (roomCheckSeconds).
 
 import 'dart:async';
 import 'dart:io';
@@ -19,6 +20,11 @@ const int takeSeconds = 5;
 /// Recording actually stops at 4.8 s: the browser stops the mic a little late,
 /// and a real take that ran 5.08 s was rejected as too long (gate maximum: 5 s).
 const int takeStopAtMs = 4800;
+
+/// Room check (user silent, before the take): 3 -> 0 countdown, stops at 2.8 s.
+/// The server skips the first 0.3 s (microphone switching on) and needs >= 1.5 s after it.
+const int roomCheckSeconds = 3;
+const int roomCheckStopAtMs = 2800;
 
 /// A problem the user should see ("Microphone permission is required ...").
 class TakeRecorderException implements Exception {
@@ -43,12 +49,14 @@ class TakeRecorder {
   bool _recording = false;
 
   /// Starts recording [name].wav and the countdown. [onTick] gets the seconds
-  /// left (5..0) whenever it changes; [onTimeUp] fires once at [takeStopAtMs],
+  /// left ([seconds]..0) whenever it changes; [onTimeUp] fires once at [stopAtMs],
   /// and the caller then calls [stop]. Throws [TakeRecorderException].
   Future<void> start({
     required String name,
     required ValueChanged<int> onTick,
     required VoidCallback onTimeUp,
+    int seconds = takeSeconds,
+    int stopAtMs = takeStopAtMs,
   }) async {
     if (!kIsWeb && !(await Permission.microphone.request()).isGranted) {
       throw const TakeRecorderException('Microphone permission is required to record.');
@@ -78,8 +86,8 @@ class TakeRecorder {
 
     _recording = true;
     final DateTime startedAt = DateTime.now();
-    int lastShown = takeSeconds;
-    onTick(takeSeconds);
+    int lastShown = seconds;
+    onTick(seconds);
 
     // Countdown from the real elapsed time (not by counting ticks), so it
     // still stops on time if the browser delays a timer tick.
@@ -90,13 +98,13 @@ class TakeRecorder {
         return;
       }
       final int elapsedMs = DateTime.now().difference(startedAt).inMilliseconds;
-      final int raw = takeSeconds - elapsedMs ~/ 1000;
+      final int raw = seconds - elapsedMs ~/ 1000;
       final int left = raw < 0 ? 0 : raw;
       if (left != lastShown) {
         lastShown = left;
         onTick(left);
       }
-      if (elapsedMs >= takeStopAtMs) {
+      if (elapsedMs >= stopAtMs) {
         timer.cancel();
         onTimeUp();
       }

@@ -260,3 +260,16 @@ def test_output_wavs_have_no_timestamp_chunks(vowel_run, name):
     report, _, tmp = vowel_run
     ids = _wav_chunk_ids((tmp / "outputs" / report["clip_id"] / name).read_bytes())
     assert ids == [b"fmt ", b"data"]
+
+
+def test_gate_model_judges_the_raw_take(tmp_path):
+    """v1.11 gate_judges_raw: the score is the model's verdict on the raw take (as trained),
+    even when the high-passed audio is what gets forwarded. Real take: the user's vowel."""
+    from component1_robustness.gate_models import load_gate_model
+    from pathlib import Path
+    take = Path(__file__).parent / "data" / "real_voice" / "vowel_aaaa_1.wav"
+    config = gate_config(tmp_path)
+    report = run_gate(take, "vowel", config)
+    assert report["audio_choice"] == "enhanced"
+    gate = load_gate_model(config["gate_model"], config)
+    assert report["quality_score"] == pytest.approx(gate.predict(report["quality_before"])["quality_score"])

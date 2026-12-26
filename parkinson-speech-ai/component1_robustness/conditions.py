@@ -1,10 +1,9 @@
 """Single source of truth for the degradation conditions used in Component 1.
 
-experiment.py, evaluate_enhancement.py and labels.py all import
-CONDITIONS, condition_rng() and degrade() from here, so every study uses
-identical conditions AND identical random noise for the same clip.
-experiment.py and evaluate_enhancement.py also share sample_clean_files(),
-so both studies test the same recordings. find_clips() is the one place that
+experiment.py and labels.py import CONDITIONS, condition_rng() and degrade()
+from here, so every study uses identical conditions AND identical random noise
+for the same clip. experiment.py samples its recordings with
+sample_clean_files(). find_clips() is the one place that
 lists the dataset's PD_AH / HC_AH recordings (labels.py uses it too).
 """
 

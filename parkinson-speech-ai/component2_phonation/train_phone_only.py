@@ -289,7 +289,9 @@ def main():
 
     best_model.fit(X, y)
     model_path = os.path.join(MODELS_DIR, f"component2_phonation_{tag}.joblib")
-    bundle = {"model": best_model, "feature_names": FEATURE_NAMES}
+    # training_pd_prior: predict.py uses it to balance P(PD) to a 50/50 mix.
+    bundle = {"model": best_model, "feature_names": FEATURE_NAMES,
+              "training_pd_prior": float(y.mean())}
     if preprocess:
         # The API checks this to know the model expects preprocess_vowel input.
         bundle["preprocessing"] = PREPROCESSING_VERSION

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/i18n/language_controller.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/widgets/language_toggle_button.dart';
+import '../home_screen.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -23,6 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _agreeToTerms = false;
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -34,8 +37,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  void _showError(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleRegister() async {
     FocusScope.of(context).unfocus();
+    if (_loading) return;
     if (_formKey.currentState?.validate() ?? false) {
       if (!_agreeToTerms) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -51,6 +68,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
         return;
       }
 
+      setState(() => _loading = true);
+      final String userName;
+      try {
+        userName = await AuthService.instance.register(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          username: _usernameController.text.trim(),
+          age: int.parse(_ageController.text.trim()),
+        );
+      } on AuthError catch (e) {
+        if (mounted) {
+          setState(() => _loading = false);
+          _showError(tr(e.key));
+        }
+        return;
+      } catch (_) {
+        if (mounted) {
+          setState(() => _loading = false);
+          _showError(tr('authUnknownError'));
+        }
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _loading = false);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -58,7 +100,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Icon(Icons.check_circle_outline, color: Colors.white),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('${tr('accountCreated')} (${_usernameController.text.trim()})'),
+                child: Text('${tr('accountCreated')} ($userName)'),
               ),
             ],
           ),
@@ -73,16 +115,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       );
 
-      // Navigate to login after successful register prototype
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => const LoginScreen(),
-            ),
-          );
-        }
-      });
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(userName: userName),
+        ),
+        (route) => false,
+      );
     }
   }
 
@@ -282,7 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return tr('emailRequired');
                             }
-                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value.trim())) {
+                            if (!RegExp(r'^[\w\-.+]+@([\w-]+\.)+[\w-]{2,}$').hasMatch(value.trim())) {
                               return tr('emailInvalid');
                             }
                             return null;
@@ -433,17 +471,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             color: Colors.transparent,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(18),
-                              onTap: _handleRegister,
+                              onTap: _loading ? null : _handleRegister,
                               child: Center(
-                                child: Text(
-                                  tr('createAccountButton'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
+                                child: _loading
+                                    ? const SizedBox(
+                                        height: 24,
+                                        width: 24,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2.5,
+                                        ),
+                                      )
+                                    : Text(
+                                        tr('createAccountButton'),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),

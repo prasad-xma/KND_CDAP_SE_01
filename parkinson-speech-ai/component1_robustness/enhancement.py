@@ -10,6 +10,11 @@ enhance(y, sr, method, seed, noise_ref=None) works on in-memory arrays. Methods:
   - "highpass": zero-phase Butterworth high-pass at `highpass_hz` (default 80 Hz).
     Removes mains hum and fan/handling rumble below the voice; it never touches
     the vowel's harmonics (F0 >= 70 Hz), so the biomarkers are left alone.
+  - "rnnoise": RNNoise (Valin, Xiph.Org 2018), a small recurrent neural network
+    that sets a gain per frequency band every 10 ms; built for calls, trained on
+    typical speech. The proposal's generic baseline (needs `pip install pyrnnoise`).
+    It runs at 48 kHz, so the take is resampled there and back; its fixed delay of
+    two 10 ms frames (RNNOISE_DELAY) is removed so the output lines up with the input.
   - "none": no enhancement; returns an unchanged copy (the baseline).
 
 noisereduce options (config `enhancement:` section, read by pipeline.py):
@@ -19,10 +24,9 @@ noisereduce options (config `enhancement:` section, read by pipeline.py):
     builds it from the take itself: the samples OUTSIDE the voiced stretches
     found by the task check's pitch track (e.g. before the user starts "aaaa").
 
-All four methods are deterministic: the same input always gives the same
+All methods are deterministic: the same input always gives the same
 output. `seed` is part of the signature so every method — including future
-stochastic ones (e.g. a deep model) — is called the same way; the
-current four do not use it.
+stochastic ones — is called the same way; the current ones do not use it.
 
 Every method returns an array the same length as its input.
 
@@ -41,11 +45,14 @@ audio to study robustness) — this module does the opposite: it tries to
 undo real-world damage on an incoming recording before Component 2/3 see it.
 """
 
+import librosa
 import noisereduce as nr
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, wiener
 
-METHODS = ("noisereduce_nonstationary", "noisereduce_stationary", "wiener", "highpass", "none")
+METHODS = ("noisereduce_nonstationary", "noisereduce_stationary", "wiener", "highpass", "rnnoise", "none")
+RNNOISE_SR = 48000
+RNNOISE_DELAY = 960           # samples at 48 kHz: two 10 ms frames (measured 956-959 on real takes)
 WIENER_WINDOW = 3  # samples; scipy's default local window size
 HIGHPASS_ORDER = 4
 DEFAULT_HIGHPASS_HZ = 80.0
@@ -81,6 +88,32 @@ def noise_reference(y: np.ndarray, sr: int) -> np.ndarray | None:
     return y[keep]
 
 
+def method_available(method: str) -> bool:
+    """False only for "rnnoise" without its optional package (pyrnnoise)."""
+    if method != "rnnoise":
+        return True
+    import importlib.util
+    return importlib.util.find_spec("pyrnnoise") is not None
+
+
+def rnnoise(y: np.ndarray, sr: int) -> np.ndarray:
+    """RNNoise on a mono signal at any sample rate; same length, delay removed."""
+    from pyrnnoise.rnnoise import FRAME_SIZE, create, destroy, process_frame
+    y48 = librosa.resample(np.asarray(y, dtype=np.float32), orig_sr=sr, target_sr=RNNOISE_SR) if sr != RNNOISE_SR \
+        else np.asarray(y, dtype=np.float32)
+    pcm = np.clip(np.round(y48 * 32767), -32768, 32767).astype(np.int16)
+    n_frames = -(-(len(pcm) + RNNOISE_DELAY) // FRAME_SIZE)            # room to flush the delay
+    pcm = np.pad(pcm, (0, n_frames * FRAME_SIZE - len(pcm)))
+    state = create()
+    try:
+        out = np.concatenate([np.asarray(process_frame([state], pcm[i:i + FRAME_SIZE][None, :])[0]).reshape(-1)
+                              for i in range(0, len(pcm), FRAME_SIZE)])
+    finally:
+        destroy(state)
+    out48 = out[RNNOISE_DELAY:RNNOISE_DELAY + len(y48)].astype(np.float32) / 32767
+    return librosa.resample(out48, orig_sr=RNNOISE_SR, target_sr=sr) if sr != RNNOISE_SR else out48
+
+
 def enhance(y: np.ndarray, sr: int, method: str, seed: int,
             noise_ref: np.ndarray | None = None, prop_decrease: float = 1.0,
             highpass_hz: float = DEFAULT_HIGHPASS_HZ) -> np.ndarray:
@@ -102,6 +135,8 @@ def enhance(y: np.ndarray, sr: int, method: str, seed: int,
         out = sosfiltfilt(sos, y)
     elif method == "wiener":
         out = wiener(y, mysize=WIENER_WINDOW)
+    elif method == "rnnoise":
+        out = rnnoise(y, sr)
     else:
         stationary = method == "noisereduce_stationary"
         y_noise = noise_ref if stationary else None   # non-stationary mode cannot use it

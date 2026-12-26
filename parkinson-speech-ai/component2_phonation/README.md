@@ -116,6 +116,25 @@ Kept for comparison: `component2_phonation_phone_only.joblib` (raw) and
 `component2_phonation_phone_only_preprocessed_v1.joblib`
 (`phone_only_preprocessed_v1_metrics.json`).
 
+### Decision rule: balanced probability (2026-12-23)
+
+The SVC's Platt probabilities follow the training mix (35% PD), so P(PD) for
+PD voices was often below 0.5 while `predict()` said PD. With P(PD) >= 0.5 as
+the rule, PD recall fell to 50%, and the app's fusion (which averages
+probabilities) would under-call PD. `predict.balance_probability` now moves
+P(PD) from the training prior (`training_pd_prior` in the model bundle) to a
+50/50 prior, and the label is P(PD) >= 0.5. The prior comes from the training
+fold only, nothing is tuned on test data. Grouped 5-fold CV, 10 splits:
+
+| Rule | Accuracy | Balanced | PD recall | HC recall |
+|---|---|---|---|---|
+| `predict()` (old) | 78.2% | 76.9% | 72.4% | 81.3% |
+| raw P(PD) >= 0.5 | 75.2% | 69.6% | 50.3% | - |
+| **balanced P(PD) >= 0.5 (current)** | **77.2%** | **77.0%** | **76.4%** | **77.7%** |
+
+Split seed 42: accuracy 77.4%, balanced 77.7%, PD recall 78.8% (26/33), HC
+recall 76.7% (46/60). ROC AUC 0.82 (mean of 10 splits).
+
 ### Italian PD phone recordings (tested 2026-12-12, not used)
 
 `match_phone_pd_italian.py` matches each phone re-recording to its original
