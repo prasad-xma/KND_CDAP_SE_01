@@ -5,6 +5,8 @@ import '../core/widgets/bottom_nav_bar.dart';
 import '../core/widgets/language_toggle_button.dart';
 import '../core/models/phonation_result.dart';
 import '../core/models/speech_motor_result.dart';
+import '../core/services/auth_service.dart';
+import 'auth/login_screen.dart';
 import '../features/phonation/phonation_test_screen.dart';
 import 'speech_motor_test_screen.dart';
 import 'reports_screen.dart';
@@ -112,6 +114,34 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
+  Future<void> _confirmLogout() async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _surfaceRaised,
+        title: Text(tr('logoutTitle'), style: const TextStyle(color: _textPrimary)),
+        content: Text(tr('logoutMessage'), style: const TextStyle(color: _textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr('cancelButton'), style: const TextStyle(color: _textSecondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr('logoutButton'), style: const TextStyle(color: _accent)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await AuthService.instance.logout();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
   Widget _buildHomeDashboardTab() {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -125,7 +155,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               Expanded(
                 child: Row(
                   children: [
-                    Container(
+                    GestureDetector(
+                      onTap: _confirmLogout,
+                      child: Container(
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
@@ -146,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: const Center(
                         child: Icon(Icons.person_rounded, color: Color(0xFF071210), size: 26),
                       ),
+                    ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
