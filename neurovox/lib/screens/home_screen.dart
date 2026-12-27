@@ -49,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   SpeechMotorResult? _speechMotorResult;
 
   _StepState _stepStateFor(int step) {
+    if (step == 3 && _speechMotorResult != null) return _StepState.done;
     if (_progressStep > step) return _StepState.done;
     if (_progressStep == step) return _StepState.active;
     return _StepState.locked;
@@ -69,7 +70,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             }),
           ),
           SpeechMotorTestScreen(
-            onResult: (ddk) => setState(() => _speechMotorResult = SpeechMotorResult.fromDdk(ddk)),
+            onResult: (ddk) => setState(() {
+              _speechMotorResult = SpeechMotorResult.fromDdk(ddk);
+              if (_progressStep == 3) _progressStep = 4;
+            }),
+            onViewReport: () => setState(() {
+              _currentIndex = 3;
+              if (_progressStep == 4) _progressStep = 5;
+            }),
             onClose: () => setState(() {
               if (_progressStep == 3) _progressStep = 4;
               _currentIndex = 0;
