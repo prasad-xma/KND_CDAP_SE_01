@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../core/theme/app_colors.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
@@ -11,12 +12,12 @@ import '../core/services/ddk_api_service.dart';
 import '../core/widgets/language_toggle_button.dart';
 import '../features/acoustic_noise/quality_gate.dart';
 
-const _background = Color(0xFF0A0E14);
-const _surface = Color(0xFF1A2330);
-const _border = Color(0xFF2A3646);
-const _accent = Color(0xFF22E6C9);
-const _text = Color(0xFFEFF4F8);
-const _muted = Color(0xFF9AA8B8);
+Color get _background => AppColors.bg;
+Color get _surface => AppColors.surfaceRaised;
+Color get _border => AppColors.stroke;
+Color get _accent => AppColors.accent;
+Color get _text => AppColors.textPrimary;
+Color get _muted => AppColors.textSecondary;
 
 class SpeechMotorTestScreen extends StatefulWidget {
   final VoidCallback? onClose;
@@ -199,7 +200,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
   Widget build(BuildContext context) {
     final result = _result;
     return ListenableBuilder(
-      listenable: LanguageController.instance,
+      listenable: appSettings,
       builder: (context, _) => ColoredBox(
         color: _background,
         child: SingleChildScrollView(
@@ -251,7 +252,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const LanguageToggleButton(
+          LanguageToggleButton(
             activeColor: Color(0xFF0C9388),
             inactiveColor: _muted,
             backgroundColor: _surface,
@@ -260,7 +261,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
             const SizedBox(width: 8),
             IconButton(
               onPressed: widget.onClose,
-              icon: const Icon(Icons.close_rounded, color: _muted),
+              icon: Icon(Icons.close_rounded, color: _muted),
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             ),
           ],
@@ -269,7 +270,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       const SizedBox(height: 20),
       Text(
         tr('motorTitle'),
-        style: const TextStyle(
+        style: TextStyle(
           color: _text,
           fontSize: 26,
           fontWeight: FontWeight.w800,
@@ -279,19 +280,19 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       const SizedBox(height: 6),
       Text(
         tr('motorSubtitle'),
-        style: const TextStyle(color: _muted, fontSize: 14, height: 1.4),
+        style: TextStyle(color: _muted, fontSize: 14, height: 1.4),
       ),
     ],
   );
 
   Widget _intro() => Row(
     children: [
-      const Icon(Icons.graphic_eq_rounded, color: _accent, size: 22),
+      Icon(Icons.graphic_eq_rounded, color: _accent, size: 22),
       const SizedBox(width: 9),
       Expanded(
         child: Text(
           tr('ddkTwoRecordings'),
-          style: const TextStyle(
+          style: TextStyle(
             color: _text,
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -331,7 +332,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: done
-                ? const Icon(Icons.check_rounded, color: _accent, size: 21)
+                ? Icon(Icons.check_rounded, color: _accent, size: 21)
                 : Text(
                     number,
                     style: TextStyle(
@@ -347,7 +348,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _text,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -356,13 +357,13 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(color: _muted, height: 1.4),
+                  style: TextStyle(color: _muted, height: 1.4),
                 ),
                 if (done) ...[
                   const SizedBox(height: 8),
                   Text(
                     tr('ddkCaptured'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _accent,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -393,7 +394,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       child: Row(
         children: [
           if (_isProcessing)
-            const SizedBox(
+            SizedBox(
               width: 44,
               height: 44,
               child: CircularProgressIndicator(color: _accent, strokeWidth: 3),
@@ -413,7 +414,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
                   ),
                   Text(
                     '$seconds',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _text,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -429,7 +430,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _text,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -441,7 +442,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
                     countdown
                         ? tr('ddkStartsAutomatically')
                         : tr('ddkKeepRepeating'),
-                    style: const TextStyle(color: _muted, fontSize: 13),
+                    style: TextStyle(color: _muted, fontSize: 13),
                   ),
                 ],
               ],
@@ -461,7 +462,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
           children: [
             Text(
               tr('ddkResultTitle'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: _text,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -470,14 +471,14 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
             const SizedBox(height: 5),
             Text(
               tr('ddkChartSubtitle'),
-              style: const TextStyle(color: _muted, fontSize: 13),
+              style: TextStyle(color: _muted, fontSize: 13),
             ),
             const SizedBox(height: 24),
             _probabilityBar(tr('ddkPaTaskTitle'), result.paResult),
             const SizedBox(height: 20),
             _probabilityBar(tr('ddkTaTaskTitle'), result.taResult),
             const SizedBox(height: 10),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('0%', style: TextStyle(color: _muted, fontSize: 11)),
@@ -497,7 +498,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
           children: [
             Text(
               tr('meanPdProbability'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: _muted,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -506,7 +507,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
             const SizedBox(height: 5),
             Text(
               '${_percent(result.meanPdProbability)}%',
-              style: const TextStyle(
+              style: TextStyle(
                 color: _accent,
                 fontSize: 34,
                 fontWeight: FontWeight.w800,
@@ -515,7 +516,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
             const SizedBox(height: 6),
             Text(
               tr('ddkDescriptiveNote'),
-              style: const TextStyle(color: _muted, height: 1.4),
+              style: TextStyle(color: _muted, height: 1.4),
             ),
           ],
         ),
@@ -523,7 +524,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
       const SizedBox(height: 14),
       Text(
         result.interpretationNote,
-        style: const TextStyle(color: _muted, fontSize: 13, height: 1.45),
+        style: TextStyle(color: _muted, fontSize: 13, height: 1.45),
       ),
     ],
   );
@@ -541,7 +542,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _text,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -550,7 +551,7 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
               ),
               Text(
                 '${_percent(result.pdProbability)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: _accent,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -588,15 +589,15 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
 
   Widget _panel({
     required Widget child,
-    Color color = _surface,
-    Color borderColor = _border,
+    Color? color,
+    Color? borderColor,
   }) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? _surface,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: borderColor),
+      border: Border.all(color: borderColor ?? _border),
     ),
     child: child,
   );
@@ -605,23 +606,23 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFF3B2228),
+      color: AppColors.danger.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFF9F5863)),
+      border: Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(
+        Icon(
           Icons.error_outline_rounded,
-          color: Color(0xFFFFB4BE),
+          color: AppColors.danger,
           size: 20,
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             message,
-            style: const TextStyle(color: Color(0xFFFFD5DA), height: 1.4),
+            style: TextStyle(color: AppColors.textPrimary, height: 1.4),
           ),
         ),
       ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import '../core/i18n/language_controller.dart';
 import '../core/widgets/bottom_nav_bar.dart';
@@ -7,19 +8,20 @@ import '../core/models/phonation_result.dart';
 import '../core/models/speech_motor_result.dart';
 import '../core/services/auth_service.dart';
 import 'auth/login_screen.dart';
+import 'settings_screen.dart';
 import '../features/phonation/phonation_test_screen.dart';
 import 'speech_motor_test_screen.dart';
 import 'reports_screen.dart';
 import '../features/acoustic_noise/live_gate_check_screen.dart';
 
-const Color _bg = Color(0xFF0A0E14);
-const Color _surfaceRaised = Color(0xFF1A2330);
-const Color _stroke = Color(0xFF232E3D);
-const Color _accent = Color(0xFF22E6C9);
-const Color _accentDim = Color(0xFF0C9388);
-const Color _textPrimary = Color(0xFFEFF4F8);
-const Color _textSecondary = Color(0xFF8C9AAE);
-const Color _textFaint = Color(0xFF5B6778);
+Color get _bg => AppColors.bg;
+Color get _surfaceRaised => AppColors.surfaceRaised;
+Color get _stroke => AppColors.stroke;
+Color get _accent => AppColors.accent;
+Color get _accentDim => AppColors.accentDim;
+Color get _textPrimary => AppColors.textPrimary;
+Color get _textSecondary => AppColors.textSecondary;
+Color get _textFaint => AppColors.textFaint;
 
 class HomeScreen extends StatefulWidget {
   final String userName;
@@ -37,6 +39,7 @@ enum _StepState { locked, active, done }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+  late String _userName = widget.userName;
 
   // 1 = Start Task active, 2 = Phonation active, 3 = Speech-Motor active,
   // 4 = Analysis active, 5 = all steps visited.
@@ -54,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: LanguageController.instance,
+      listenable: appSettings,
       builder: (context, _) {
         final List<Widget> pages = [
           _buildHomeDashboardTab(),
@@ -76,11 +79,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ];
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light,
-            statusBarBrightness: Brightness.dark,
-          ),
+          value: AppColors.statusBar,
+
           child: Scaffold(
             backgroundColor: _bg,
             body: SafeArea(
@@ -119,16 +119,16 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: _surfaceRaised,
-        title: Text(tr('logoutTitle'), style: const TextStyle(color: _textPrimary)),
-        content: Text(tr('logoutMessage'), style: const TextStyle(color: _textSecondary)),
+        title: Text(tr('logoutTitle'), style: TextStyle(color: _textPrimary)),
+        content: Text(tr('logoutMessage'), style: TextStyle(color: _textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(tr('cancelButton'), style: const TextStyle(color: _textSecondary)),
+            child: Text(tr('cancelButton'), style: TextStyle(color: _textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(tr('logoutButton'), style: const TextStyle(color: _accent)),
+            child: Text(tr('logoutButton'), style: TextStyle(color: _accent)),
           ),
         ],
       ),
@@ -161,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [_accent, _accentDim],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -175,8 +175,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                         ],
                       ),
-                      child: const Center(
-                        child: Icon(Icons.person_rounded, color: Color(0xFF071210), size: 26),
+                      child: Center(
+                        child: Icon(Icons.person_rounded, color: AppColors.onAccent, size: 26),
                       ),
                     ),
                     ),
@@ -186,8 +186,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${tr('hello')}, ${widget.userName} 👋',
-                            style: const TextStyle(
+                            '${tr('hello')}, $_userName 👋',
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
                               color: _textPrimary,
@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           const SizedBox(height: 2),
                           Text(
                             tr('vocalDashboard'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: _textSecondary,
@@ -214,10 +214,35 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
               const SizedBox(width: 12),
-              const LanguageToggleButton(
+              LanguageToggleButton(
                 activeColor: _accent,
                 inactiveColor: _textSecondary,
                 backgroundColor: _surfaceRaised,
+              ),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: tr('settingsTitle'),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(19),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SettingsScreen(
+                        userName: _userName,
+                        onNameChanged: (name) => setState(() => _userName = name),
+                      ),
+                    ),
+                  ),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: _surfaceRaised,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _accentDim.withValues(alpha: 0.15)),
+                    ),
+                    child: Icon(Icons.settings_outlined, color: _textSecondary, size: 20),
+                  ),
+                ),
               ),
             ],
           ),
@@ -228,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: [_accent, _accentDim],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -247,12 +272,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.graphic_eq_rounded, color: Color(0xFF071210), size: 20),
+                    Icon(Icons.graphic_eq_rounded, color: AppColors.onAccent, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       tr('homePhonationCardTitle'),
-                      style: const TextStyle(
-                        color: Color(0xFF071210),
+                      style: TextStyle(
+                        color: AppColors.onAccent,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -262,8 +287,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 10),
                 Text(
                   tr('homePhonationCardDesc'),
-                  style: const TextStyle(
-                    color: Color(0xCC071210),
+                  style: TextStyle(
+                    color: AppColors.onAccent.withValues(alpha: 0.8),
                     fontSize: 13,
                     height: 1.4,
                   ),
@@ -271,17 +296,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 18),
                 ElevatedButton.icon(
                   onPressed: () {},
-                  icon: const Icon(Icons.mic_none_rounded, color: _accentDim, size: 20),
+                  icon: Icon(Icons.mic_none_rounded, color: _accentDim, size: 20),
                   label: Text(
                     tr('startTestButton'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _accentDim,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF071210),
+                    backgroundColor: AppColors.onAccent,
                     foregroundColor: _accentDim,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -300,7 +325,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
           Text(
             tr('assessmentModulesTitle'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: _textPrimary,
@@ -357,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             children: [
               Text(
                 tr('recentActivity'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: _textPrimary,
@@ -368,7 +393,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 onPressed: () => setState(() => _currentIndex = 3),
                 child: Text(
                   tr('seeAllButton'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _accent,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -389,17 +414,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             child: Column(
               children: [
-                const Icon(Icons.history_rounded, color: _textFaint, size: 26),
+                Icon(Icons.history_rounded, color: _textFaint, size: 26),
                 const SizedBox(height: 10),
                 Text(
                   tr('noAssessmentsYetTitle'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: _textPrimary, fontSize: 13.5),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: _textPrimary, fontSize: 13.5),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   tr('noAssessmentsYetDesc'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12.5, color: _textSecondary),
+                  style: TextStyle(fontSize: 12.5, color: _textSecondary),
                 ),
               ],
             ),
@@ -496,8 +521,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
                 child: Center(
                   child: state == _StepState.done
-                      ? const Icon(Icons.check_rounded, color: Color(0xFF071210), size: 20)
-                      : Icon(icon, color: enabled ? const Color(0xFF071210) : _textFaint, size: 18),
+                      ? Icon(Icons.check_rounded, color: AppColors.onAccent, size: 20)
+                      : Icon(icon, color: enabled ? AppColors.onAccent : _textFaint, size: 18),
                 ),
               ),
               if (!isLast)
@@ -588,7 +613,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               const Spacer(),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: _textPrimary,
@@ -597,7 +622,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: _textSecondary,
                   fontWeight: FontWeight.w500,

@@ -296,7 +296,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
     if (t != null) {
       return Text(
         'Gate ${t.gateModel} · config v${t.configVersion} · enhancement ${t.enhancementMethod}',
-        style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
+        style: TextStyle(color: GateColors.textFaint, fontSize: 12),
       );
     }
     if (_thresholdsError != null) {
@@ -304,12 +304,12 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         Expanded(child: _messageCard(_thresholdsError!, GateColors.warn, Icons.cloud_off_rounded)),
         IconButton(
           onPressed: _loadThresholds,
-          icon: const Icon(Icons.refresh_rounded, color: GateColors.textSecondary),
+          icon: Icon(Icons.refresh_rounded, color: GateColors.textSecondary),
           tooltip: 'Retry',
         ),
       ]);
     }
-    return const Text('Connecting to the quality gate...', style: TextStyle(color: GateColors.textFaint, fontSize: 12));
+    return Text('Connecting to the quality gate...', style: TextStyle(color: GateColors.textFaint, fontSize: 12));
   }
 
   Widget _recorderCard() {
@@ -333,11 +333,11 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
                 (s) => s.contains(WidgetState.selected) ? GateColors.bg : GateColors.textSecondary),
             backgroundColor: WidgetStateProperty.resolveWith(
                 (s) => s.contains(WidgetState.selected) ? GateColors.accent : Colors.transparent),
-            side: WidgetStateProperty.all(const BorderSide(color: GateColors.stroke)),
+            side: WidgetStateProperty.all(BorderSide(color: GateColors.stroke)),
           ),
         ),
         const SizedBox(height: 16),
-        Text(prompt, textAlign: TextAlign.center, style: const TextStyle(color: GateColors.textSecondary)),
+        Text(prompt, textAlign: TextAlign.center, style: TextStyle(color: GateColors.textSecondary)),
         const SizedBox(height: 20),
         GestureDetector(
           onTap: idle ? _startRecording : null,
@@ -350,13 +350,13 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             ),
             alignment: Alignment.center,
             child: switch (_phase) {
-              _Phase.idle => const Icon(Icons.mic_rounded, size: 44, color: GateColors.bg),
+              _Phase.idle => Icon(Icons.mic_rounded, size: 44, color: GateColors.bg),
               _Phase.recording => Text('$_remaining',
-                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: GateColors.textPrimary)),
-              _Phase.checking => const SizedBox(
+                  style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: GateColors.textPrimary)),
+              _Phase.checking => SizedBox(
                   width: 36, height: 36, child: CircularProgressIndicator(color: GateColors.accent, strokeWidth: 3)),
               _Phase.roomRecording || _Phase.roomChecking =>
-                const Icon(Icons.mic_rounded, size: 44, color: GateColors.textFaint),
+                Icon(Icons.mic_rounded, size: 44, color: GateColors.textFaint),
             },
           ),
         ),
@@ -368,13 +368,13 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             _Phase.checking => 'Checking quality...',
             _Phase.roomRecording || _Phase.roomChecking => 'Checking the room first...',
           },
-          style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
+          style: TextStyle(color: GateColors.textFaint, fontSize: 12),
         ),
         const SizedBox(height: 16),
         _levelMeter(),
         if (_tooQuietNow) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Too quiet: move closer to the microphone or speak a little louder.',
             textAlign: TextAlign.center,
             style: TextStyle(color: GateColors.warn, fontSize: 13),
@@ -398,9 +398,9 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
     return _card(
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.hearing_rounded, size: 20, color: GateColors.textSecondary),
+          Icon(Icons.hearing_rounded, size: 20, color: GateColors.textSecondary),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text('Room check',
                 style: TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
           ),
@@ -416,7 +416,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
           ),
         ]),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Before recording, stay silent for $roomCheckSeconds s. We listen for a TV, music, '
           'people talking or a fan.',
           style: TextStyle(color: GateColors.textSecondary, fontSize: 13),
@@ -433,7 +433,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             r.passed ? Icons.check_circle_rounded : Icons.volume_up_rounded,
           ),
           const SizedBox(height: 6),
-          Text(_roomDetails(r), style: const TextStyle(color: GateColors.textFaint, fontSize: 12)),
+          Text(_roomDetails(r), style: TextStyle(color: GateColors.textFaint, fontSize: 12)),
         ],
       ]),
     );
@@ -465,7 +465,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
     final double fraction = ((_levelDbfs + 60) / 60).clamp(0.0, 1.0);
     final Color color = _levelDbfs > -3 ? GateColors.danger : (_levelDbfs > -12 ? GateColors.warn : GateColors.accent);
     return Row(children: [
-      const Icon(Icons.graphic_eq_rounded, size: 16, color: GateColors.textFaint),
+      Icon(Icons.graphic_eq_rounded, size: 16, color: GateColors.textFaint),
       const SizedBox(width: 8),
       Expanded(
         child: ClipRRect(
@@ -484,7 +484,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         child: Text(
           _micOpen ? '${_levelDbfs.toStringAsFixed(0)} dBFS' : '-- dBFS',
           textAlign: TextAlign.right,
-          style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
+          style: TextStyle(color: GateColors.textFaint, fontSize: 12),
         ),
       ),
     ]);
@@ -509,9 +509,9 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
               style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text(r.userMessage, style: const TextStyle(color: GateColors.textPrimary)),
+            Text(r.userMessage, style: TextStyle(color: GateColors.textPrimary)),
             const SizedBox(height: 4),
-            Text('reason: ${r.reason}', style: const TextStyle(color: GateColors.textFaint, fontSize: 12)),
+            Text('reason: ${r.reason}', style: TextStyle(color: GateColors.textFaint, fontSize: 12)),
           ]),
         ),
       ]),
@@ -577,7 +577,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
     return Column(children: [
       for (int i = 0; i < checks.length; i++) _checkRow(checks[i], decidedHere: i == firstFail && !r.passed),
       if (_thresholds == null)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text('Thresholds unavailable (could not read /health).',
               style: TextStyle(color: GateColors.textFaint, fontSize: 12)),
@@ -602,7 +602,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
         Row(children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text(c.label, style: const TextStyle(color: GateColors.textPrimary, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(c.label, style: TextStyle(color: GateColors.textPrimary, fontWeight: FontWeight.w600))),
           Text(c.measured, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
         ]),
         if (c.rule.isNotEmpty || decidedHere)
@@ -630,7 +630,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             top: 0,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(width: 2, height: 14, color: GateColors.textSecondary),
-              Text(label, style: const TextStyle(color: GateColors.textFaint, fontSize: 10)),
+              Text(label, style: TextStyle(color: GateColors.textFaint, fontSize: 10)),
             ]),
           );
       return SizedBox(
@@ -676,18 +676,18 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
       Text(forwarded, style: TextStyle(color: r.passed ? GateColors.accent : GateColors.textSecondary, fontWeight: FontWeight.w600)),
       if (preserved.isNotEmpty) ...[
         const SizedBox(height: 4),
-        Text(preserved, style: const TextStyle(color: GateColors.textSecondary, fontSize: 13)),
+        Text(preserved, style: TextStyle(color: GateColors.textSecondary, fontSize: 13)),
       ],
       if (r.featureChange.isNotEmpty) ...[
         const SizedBox(height: 12),
-        const Row(children: [
+        Row(children: [
           Expanded(flex: 4, child: Text('Biomarker', style: TextStyle(color: GateColors.textFaint, fontSize: 12))),
           Expanded(flex: 5, child: Text('raw → enhanced', style: TextStyle(color: GateColors.textFaint, fontSize: 12))),
           Expanded(
               flex: 3,
               child: Text('change', textAlign: TextAlign.right, style: TextStyle(color: GateColors.textFaint, fontSize: 12))),
         ]),
-        const Divider(color: GateColors.stroke, height: 12),
+        Divider(color: GateColors.stroke, height: 12),
         for (final name in r.featureChange.keys)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
@@ -698,11 +698,11 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
               final Color color = ok == null ? GateColors.textSecondary : (ok ? GateColors.accent : GateColors.danger);
               String pct(double? x) => x == null ? '--' : '${(x * 100).toStringAsFixed(1)}%';
               return Row(children: [
-                Expanded(flex: 4, child: Text(name, style: const TextStyle(color: GateColors.textPrimary, fontSize: 13))),
+                Expanded(flex: 4, child: Text(name, style: TextStyle(color: GateColors.textPrimary, fontSize: 13))),
                 Expanded(
                   flex: 5,
                   child: Text('${fmt(r.featuresBefore[name])} → ${fmt(r.featuresAfter[name])}',
-                      style: const TextStyle(color: GateColors.textSecondary, fontSize: 13)),
+                      style: TextStyle(color: GateColors.textSecondary, fontSize: 13)),
                 ),
                 Expanded(
                   flex: 3,
@@ -729,12 +729,12 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
               fit: BoxFit.contain,
               loadingBuilder: (context, child, progress) => progress == null
                   ? child
-                  : const SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: GateColors.accent))),
+                  : SizedBox(height: 160, child: Center(child: CircularProgressIndicator(color: GateColors.accent))),
               errorBuilder: (context, error, stack) => Container(
                 height: 80,
                 color: GateColors.surfaceRaised,
                 alignment: Alignment.center,
-                child: Text('Could not load $name', style: const TextStyle(color: GateColors.textFaint)),
+                child: Text('Could not load $name', style: TextStyle(color: GateColors.textFaint)),
               ),
             ),
           ),
@@ -756,17 +756,17 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
             leading: Icon(r.passed ? Icons.check_circle_rounded : Icons.cancel_rounded, color: color),
             title: Text(
               '#${_history.length - i}  ${r.task}  ·  ${r.decision}  ·  ${r.qualityScore.toStringAsFixed(0)}',
-              style: const TextStyle(color: GateColors.textPrimary),
+              style: TextStyle(color: GateColors.textPrimary),
             ),
             subtitle: Text(
               '${r.reason}  ·  ${r.durationSeconds.toStringAsFixed(2)} s'
               '${contrast == null ? '' : '  ·  contrast ${contrast.toStringAsFixed(1)} dB'}',
-              style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
+              style: TextStyle(color: GateColors.textFaint, fontSize: 12),
             ),
-            trailing: identical(r, _report) ? const Icon(Icons.visibility_rounded, color: GateColors.textFaint, size: 18) : null,
+            trailing: identical(r, _report) ? Icon(Icons.visibility_rounded, color: GateColors.textFaint, size: 18) : null,
           );
         }),
-      const Text('Tap a take to show its report again.', style: TextStyle(color: GateColors.textFaint, fontSize: 11)),
+      Text('Tap a take to show its report again.', style: TextStyle(color: GateColors.textFaint, fontSize: 11)),
     ]);
   }
 
@@ -775,7 +775,7 @@ class _LiveGateCheckScreenState extends State<LiveGateCheckScreen> {
   Widget _section(String title, Widget child) => _card(Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(title, style: TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           child,
         ],

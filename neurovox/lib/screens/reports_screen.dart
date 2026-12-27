@@ -1,19 +1,20 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../core/theme/app_colors.dart';
 import '../core/i18n/language_controller.dart';
 import '../core/models/phonation_result.dart';
 import '../core/models/speech_motor_result.dart';
 import '../core/models/risk_fusion.dart';
 
-const Color _bg = Color(0xFF0A0E14);
-const Color _surfaceRaised = Color(0xFF1A2330);
-const Color _stroke = Color(0xFF232E3D);
-const Color _accent = Color(0xFF22E6C9);
-const Color _warn = Color(0xFFFFB24B);
-const Color _danger = Color(0xFFFF6B6B);
-const Color _textPrimary = Color(0xFFEFF4F8);
-const Color _textSecondary = Color(0xFF8C9AAE);
+Color get _bg => AppColors.bg;
+Color get _surfaceRaised => AppColors.surfaceRaised;
+Color get _stroke => AppColors.stroke;
+Color get _accent => AppColors.accent;
+Color get _warn => AppColors.warn;
+Color get _danger => AppColors.danger;
+Color get _textPrimary => AppColors.textPrimary;
+Color get _textSecondary => AppColors.textSecondary;
 
 class ReportsScreen extends StatelessWidget {
   final PhonationDualResult? phonationResult;
@@ -66,7 +67,7 @@ class ReportsScreen extends StatelessWidget {
           };
 
     return ListenableBuilder(
-      listenable: LanguageController.instance,
+      listenable: appSettings,
       builder: (context, _) => Container(
         color: _bg,
         child: SingleChildScrollView(
@@ -77,7 +78,7 @@ class ReportsScreen extends StatelessWidget {
             children: [
               Text(
                 tr('reportsTitle'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   color: _textPrimary,
@@ -87,7 +88,7 @@ class ReportsScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 tr('reportsSubtitle'),
-                style: const TextStyle(fontSize: 14, color: _textSecondary, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 14, color: _textSecondary, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 24),
 
@@ -118,7 +119,7 @@ class ReportsScreen extends StatelessWidget {
                           color: _warn.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(Icons.warning_amber_rounded, size: 38, color: _warn),
                         ),
                       )
@@ -130,27 +131,27 @@ class ReportsScreen extends StatelessWidget {
                           color: _accent.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(Icons.analytics_outlined, size: 38, color: _accent),
                         ),
                       ),
                     const SizedBox(height: 18),
                     Text(
                       tr(tierTitleKey),
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _textPrimary),
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _textPrimary),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       tr(tierDescKey),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _textSecondary, fontSize: 13.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: _textSecondary, fontSize: 13.5, fontWeight: FontWeight.w500),
                     ),
                     if (hasFusedScore && !fusion!.concordant) ...[
                       const SizedBox(height: 10),
                       Text(
                         tr('fusionDiscordantNote'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: _warn, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: _warn, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ],
@@ -160,7 +161,7 @@ class ReportsScreen extends StatelessWidget {
 
               Text(
                 tr('phonationResultsSectionTitle'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _textPrimary, letterSpacing: -0.3),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _textPrimary, letterSpacing: -0.3),
               ),
               const SizedBox(height: 14),
               if (r == null)
@@ -171,7 +172,7 @@ class ReportsScreen extends StatelessWidget {
 
               Text(
                 tr('speechMotorResultsSectionTitle'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _textPrimary, letterSpacing: -0.3),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _textPrimary, letterSpacing: -0.3),
               ),
               const SizedBox(height: 14),
               if (m == null)
@@ -218,12 +219,12 @@ class ReportsScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.hourglass_empty_rounded, color: _textSecondary, size: 24),
+          Icon(Icons.hourglass_empty_rounded, color: _textSecondary, size: 24),
           const SizedBox(height: 8),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12.5, color: _textSecondary, fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: 12.5, color: _textSecondary, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -243,7 +244,7 @@ class ReportsScreen extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.warning_amber_rounded, color: _warn, size: 22),
+            Icon(Icons.warning_amber_rounded, color: _warn, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -251,12 +252,12 @@ class ReportsScreen extends StatelessWidget {
                 children: [
                   Text(
                     tr('vowelTaskFullLabel'),
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     tr(r.noVoiceDetected ? 'noVoiceCard' : 'vowelNotHeldCard'),
-                    style: const TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.4),
+                    style: TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.4),
                   ),
                 ],
               ),
@@ -303,7 +304,7 @@ class ReportsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   tr('speechMotorTaskFullLabel'),
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14),
                 ),
               ),
               Container(
@@ -344,7 +345,7 @@ class ReportsScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14)),
+                child: Text(title, style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary, fontSize: 14)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -384,15 +385,15 @@ class ReportsScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w600)),
+        Text(label, style: TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _textPrimary)),
+            Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _textPrimary)),
             const SizedBox(width: 3),
-            Text(unit, style: const TextStyle(fontSize: 11, color: _textSecondary)),
+            Text(unit, style: TextStyle(fontSize: 11, color: _textSecondary)),
           ],
         ),
       ],

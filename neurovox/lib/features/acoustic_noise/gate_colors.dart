@@ -1,18 +1,20 @@
-// Component 1 - the dark palette shared by the gate screens
+// Component 1 - the palette shared by the gate screens
 // (live_gate_check_screen.dart, guided_test_screen.dart).
 
 import 'package:flutter/painting.dart';
+import '../../core/theme/app_colors.dart';
 
 abstract final class GateColors {
-  static const Color bg = Color(0xFF0A0E14);
-  static const Color surface = Color(0xFF131A24);
-  static const Color surfaceRaised = Color(0xFF1A2330);
-  static const Color stroke = Color(0xFF232E3D);
-  static const Color accent = Color(0xFF22E6C9);
-  static const Color accentDim = Color(0xFF0C9388);
-  static const Color warn = Color(0xFFFFB24B);
-  static const Color danger = Color(0xFFFF6B6B);
-  static const Color textPrimary = Color(0xFFEFF4F8);
-  static const Color textSecondary = Color(0xFF8C9AAE);
-  static const Color textFaint = Color(0xFF5B6778);
+  static Color get bg => AppColors.bg;
+  static Color get surface => AppColors.surface;
+  static Color get surfaceRaised => AppColors.surfaceRaised;
+  static Color get stroke => AppColors.stroke;
+  static Color get accent => AppColors.accent;
+  static Color get accentDim => AppColors.accentDim;
+  static Color get onAccent => AppColors.onAccent;
+  static Color get warn => AppColors.warn;
+  static Color get danger => AppColors.danger;
+  static Color get textPrimary => AppColors.textPrimary;
+  static Color get textSecondary => AppColors.textSecondary;
+  static Color get textFaint => AppColors.textFaint;
 }

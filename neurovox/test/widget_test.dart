@@ -32,6 +32,16 @@ class FakeAuthService implements AuthService {
   Future<void> sendPasswordReset(String email) async {}
 
   @override
+  Future<UserProfile?> loadProfile() async =>
+      const UserProfile(email: 'alex@example.com', username: 'Alex', age: 30);
+
+  @override
+  Future<void> updateProfile({required String username, required int age}) async {}
+
+  @override
+  Future<void> deleteAccount(String password) async {}
+
+  @override
   Future<void> logout() async {}
 
   @override

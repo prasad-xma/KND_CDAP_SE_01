@@ -5,16 +5,21 @@
 import 'package:flutter/material.dart';
 
 import 'core/services/auth_service.dart';
+import 'core/theme/app_colors.dart';
 import 'main.dart';
 
 class _OfflineAuthService implements AuthService {
+  UserProfile _profile = const UserProfile(email: 'test@test.com', username: 'test', age: 30);
+
   @override
   Future<String> login({
     required String email,
     required String password,
     required bool rememberMe,
-  }) async =>
-      email.split('@').first;
+  }) async {
+    _profile = UserProfile(email: email, username: email.split('@').first, age: _profile.age);
+    return _profile.username;
+  }
 
   @override
   Future<String> register({
@@ -22,11 +27,24 @@ class _OfflineAuthService implements AuthService {
     required String password,
     required String username,
     required int age,
-  }) async =>
-      username;
+  }) async {
+    _profile = UserProfile(email: email, username: username, age: age);
+    return username;
+  }
 
   @override
   Future<void> sendPasswordReset(String email) async {}
+
+  @override
+  Future<UserProfile?> loadProfile() async => _profile;
+
+  @override
+  Future<void> updateProfile({required String username, required int age}) async {
+    _profile = UserProfile(email: _profile.email, username: username, age: age);
+  }
+
+  @override
+  Future<void> deleteAccount(String password) async {}
 
   @override
   Future<void> logout() async {}
@@ -35,7 +53,9 @@ class _OfflineAuthService implements AuthService {
   Future<String?> restoreSession() async => null;
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   AuthService.instance = _OfflineAuthService();
+  await ThemeController.instance.load();
   runApp(const NeuroVoxApp());
 }
