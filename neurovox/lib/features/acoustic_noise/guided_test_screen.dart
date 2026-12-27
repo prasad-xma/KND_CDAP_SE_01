@@ -314,7 +314,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: GateColors.textPrimary,
-        title: const Text(
+        title: Text(
           'Voice Screening Test',
           style: TextStyle(fontWeight: FontWeight.w700, color: GateColors.textPrimary, fontSize: 18),
         ),
@@ -364,7 +364,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
           ),
           child: Text(
             'STEP ${_stepIndex + 1} OF ${_steps.length}  ·  ${step.title.toUpperCase()}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
               color: GateColors.accent,
@@ -380,13 +380,13 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         Text(
           step.instruction,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, color: GateColors.textSecondary, height: 1.45),
+          style: TextStyle(fontSize: 15, color: GateColors.textSecondary, height: 1.45),
         ),
         const SizedBox(height: 14),
         Text(
           step.prompt,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: GateColors.textPrimary),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: GateColors.textPrimary),
         ),
         const SizedBox(height: 32),
         _buildStatus(),
@@ -400,10 +400,10 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: _phase == _Phase.recording
-                    ? const [Color(0xFFFF8A65), GateColors.danger]
+                    ? [Color(0xFFFF8A65), GateColors.danger]
                     : busy
-                        ? const [GateColors.surfaceRaised, GateColors.surfaceRaised]
-                        : const [GateColors.accent, GateColors.accentDim],
+                        ? [GateColors.surfaceRaised, GateColors.surfaceRaised]
+                        : [GateColors.accent, GateColors.accentDim],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -420,14 +420,14 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
             child: Icon(
               _phase == _Phase.recording ? Icons.stop_rounded : Icons.mic_rounded,
               size: 46,
-              color: busy ? GateColors.textFaint : const Color(0xFF071210),
+              color: busy ? GateColors.textFaint : GateColors.onAccent,
             ),
           ),
         ),
         const SizedBox(height: 14),
         Text(
           _micLabel(),
-          style: const TextStyle(fontSize: 13, color: GateColors.textFaint, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 13, color: GateColors.textFaint, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -454,7 +454,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         return Column(
           children: [
             _countdownNumber('$_remaining', GateColors.accent),
-            const Text('Listening...', style: TextStyle(color: GateColors.accent, fontWeight: FontWeight.w600)),
+            Text('Listening...', style: TextStyle(color: GateColors.accent, fontWeight: FontWeight.w600)),
           ],
         );
       case _Phase.checking:
@@ -479,12 +479,12 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline_rounded, color: GateColors.danger, size: 22),
+              Icon(Icons.error_outline_rounded, color: GateColors.danger, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   _message ?? 'Please record again.',
-                  style: const TextStyle(color: GateColors.textPrimary, fontSize: 13.5, height: 1.4),
+                  style: TextStyle(color: GateColors.textPrimary, fontSize: 13.5, height: 1.4),
                 ),
               ),
             ],
@@ -492,7 +492,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         );
       case _Phase.ready:
       case _Phase.done:
-        return const SizedBox(
+        return SizedBox(
           height: 48,
           child: Center(
             child: Text('Ready when you are', style: TextStyle(color: GateColors.textSecondary, fontSize: 14)),
@@ -519,13 +519,13 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 26,
             height: 26,
             child: CircularProgressIndicator(strokeWidth: 3, color: GateColors.accent),
           ),
           const SizedBox(height: 12),
-          Text(label, style: const TextStyle(color: GateColors.textSecondary, fontWeight: FontWeight.w600)),
+          Text(label, style: TextStyle(color: GateColors.textSecondary, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -542,12 +542,12 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, color: GateColors.accent, size: 18),
+          Icon(Icons.check_circle_rounded, color: GateColors.accent, size: 18),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               report == null ? label : '$label (score ${report.qualityScore.toStringAsFixed(0)})',
-              style: const TextStyle(color: GateColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
+              style: TextStyle(color: GateColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -563,12 +563,12 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
       children: [
         _buildStepIndicator(),
         const SizedBox(height: 22),
-        const Text(
+        Text(
           'Test complete',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: GateColors.textPrimary),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Both recordings passed the quality check.',
           style: TextStyle(fontSize: 13.5, color: GateColors.textSecondary),
         ),
@@ -586,13 +586,13 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
           title: 'Speech-Motor',
           icon: _steps[1].icon,
           report: _reports[1],
-          body: const Text(
+          body: Text(
             'Motor analysis is coming soon (Component 3).',
             style: TextStyle(color: GateColors.textSecondary, fontSize: 13.5),
           ),
         ),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'This is a screening aid, not a diagnosis. Please consult a doctor about any concerns.',
           style: TextStyle(color: GateColors.textFaint, fontSize: 12, height: 1.4),
         ),
@@ -601,7 +601,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
           style: ElevatedButton.styleFrom(
             backgroundColor: GateColors.accent,
-            foregroundColor: const Color(0xFF071210),
+            foregroundColor: GateColors.onAccent,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
@@ -610,7 +610,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         const SizedBox(height: 10),
         TextButton(
           onPressed: _restart,
-          child: const Text('Run the test again', style: TextStyle(color: GateColors.accent, fontWeight: FontWeight.w700)),
+          child: Text('Run the test again', style: TextStyle(color: GateColors.accent, fontWeight: FontWeight.w700)),
         ),
       ],
     );
@@ -620,7 +620,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
     if (_phonationError != null) {
       return Text(
         'Could not get the phonation result: $_phonationError',
-        style: const TextStyle(color: GateColors.warn, fontSize: 13, height: 1.4),
+        style: TextStyle(color: GateColors.warn, fontSize: 13, height: 1.4),
       );
     }
     final r = _phonation;
@@ -640,7 +640,7 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
         const SizedBox(height: 4),
         Text(
           'PD probability: ${(r.probabilityPd * 100).toStringAsFixed(0)}%',
-          style: const TextStyle(color: GateColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: GateColors.textSecondary, fontSize: 13),
         ),
       ],
     );
@@ -670,12 +670,12 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: GateColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
               Text(
                 stepLabel,
-                style: const TextStyle(color: GateColors.textFaint, fontSize: 11, fontWeight: FontWeight.w700),
+                style: TextStyle(color: GateColors.textFaint, fontSize: 11, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -684,11 +684,11 @@ class _GuidedTestScreenState extends State<GuidedTestScreen> {
             report == null
                 ? 'Quality gate: off'
                 : 'Quality gate: PASS · score ${report.qualityScore.toStringAsFixed(0)} · ${report.audioChoice ?? '-'} audio',
-            style: const TextStyle(color: GateColors.textFaint, fontSize: 12),
+            style: TextStyle(color: GateColors.textFaint, fontSize: 12),
           ),
           if (report?.adviceMessage != null) ...[
             const SizedBox(height: 6),
-            Text(report!.adviceMessage!, style: const TextStyle(color: GateColors.warn, fontSize: 12)),
+            Text(report!.adviceMessage!, style: TextStyle(color: GateColors.warn, fontSize: 12)),
           ],
           const SizedBox(height: 10),
           body,

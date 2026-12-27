@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -15,17 +16,17 @@ import '../../core/services/phonation_api_service.dart';
 import '../acoustic_noise/quality_gate.dart';
 import '../acoustic_noise/take_recorder.dart' show takeSeconds, takeStopAtMs;
 
-const Color _bg = Color(0xFF0A0E14);
-const Color _surface = Color(0xFF131A24);
-const Color _surfaceRaised = Color(0xFF1A2330);
-const Color _stroke = Color(0xFF232E3D);
-const Color _accent = Color(0xFF22E6C9);
-const Color _accentDim = Color(0xFF0C9388);
-const Color _warn = Color(0xFFFFB24B);
-const Color _danger = Color(0xFFFF6B6B);
-const Color _textPrimary = Color(0xFFEFF4F8);
-const Color _textSecondary = Color(0xFF8C9AAE);
-const Color _textFaint = Color(0xFF5B6778);
+Color get _bg => AppColors.bg;
+Color get _surface => AppColors.surface;
+Color get _surfaceRaised => AppColors.surfaceRaised;
+Color get _stroke => AppColors.stroke;
+Color get _accent => AppColors.accent;
+Color get _accentDim => AppColors.accentDim;
+Color get _warn => AppColors.warn;
+Color get _danger => AppColors.danger;
+Color get _textPrimary => AppColors.textPrimary;
+Color get _textSecondary => AppColors.textSecondary;
+Color get _textFaint => AppColors.textFaint;
 
 class PhonationTestScreen extends StatefulWidget {
   final VoidCallback? onClose;
@@ -473,7 +474,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
             final bool isStep1 = _currentStep == 1;
             return Container(
               height: MediaQuery.of(context).size.height * 0.72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: _surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: _stroke)),
@@ -502,7 +503,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                           ),
                           child: Text(
                             isStep1 ? _s('step1Badge') : _s('step2Badge'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: _accent,
@@ -519,7 +520,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                           ),
                           child: Text(
                             '${_s('recordingBadgePrefix')} ${_vowelRepeatIndex + 1}/$_vowelRepeatCount',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: _accent,
@@ -534,14 +535,14 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                           await _resetStepState();
                           if (modalContext.mounted) Navigator.pop(modalContext);
                         },
-                        icon: const Icon(Icons.close_rounded, color: _textSecondary),
+                        icon: Icon(Icons.close_rounded, color: _textSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
                     isStep1 ? _s('step1Title') : _s('modalTitle'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
                       color: _textPrimary,
@@ -551,7 +552,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                   Text(
                     isStep1 ? _s('step1Instruction') : _s('modalInstruction'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       color: _textSecondary,
                       height: 1.4,
@@ -584,7 +585,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                   if (isStep1 && _isRecording) ...[
                     Text(
                       '${(_vowelRecordSeconds - _vowelElapsedSeconds).clamp(0, _vowelRecordSeconds)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.w800,
                         color: _accent,
@@ -614,7 +615,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                       child: Text(
                         _recordError!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12, color: _danger),
+                        style: TextStyle(fontSize: 12, color: _danger),
                       ),
                     ),
                   ],
@@ -641,10 +642,10 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: _isProcessing
-                            ? const LinearGradient(colors: [_stroke, _stroke])
+                            ? LinearGradient(colors: [_stroke, _stroke])
                             : _isRecording
-                                ? const LinearGradient(colors: [Color(0xFFFF8A65), _danger])
-                                : const LinearGradient(colors: [_accent, _accentDim]),
+                                ? LinearGradient(colors: [Color(0xFFFF8A65), _danger])
+                                : LinearGradient(colors: [_accent, _accentDim]),
                         boxShadow: [
                           BoxShadow(
                             color: (_isRecording ? _danger : _accent).withValues(alpha: 0.35),
@@ -654,13 +655,13 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                         ],
                       ),
                       child: _isProcessing
-                          ? const Padding(
+                          ? Padding(
                               padding: EdgeInsets.all(26),
                               child: CircularProgressIndicator(color: _textPrimary, strokeWidth: 3),
                             )
                           : Icon(
                               _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                              color: const Color(0xFF071210),
+                              color: AppColors.onAccent,
                               size: 40,
                             ),
                     ),
@@ -672,7 +673,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                         : _isRecording
                             ? (isStep1 ? _s('autoStopHint') : _s('tapToStop'))
                             : _s('tapToStart'),
-                    style: const TextStyle(fontSize: 12.5, color: _textFaint),
+                    style: TextStyle(fontSize: 12.5, color: _textFaint),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -724,14 +725,14 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
             const SizedBox(width: 6),
             Text(
               '${_s('hcRange')} ${(probabilityHc * 100).toStringAsFixed(1)}%',
-              style: const TextStyle(fontSize: 12, color: _textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, color: _textSecondary, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 14),
             _gaugeLegendDot(_warn),
             const SizedBox(width: 6),
             Text(
               '${_s('pdIndicators')} ${(probabilityPd * 100).toStringAsFixed(1)}%',
-              style: const TextStyle(fontSize: 12, color: _textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, color: _textSecondary, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -764,7 +765,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
@@ -794,24 +795,24 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
       ),
       child: Column(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: _warn, size: 40),
+          Icon(Icons.warning_amber_rounded, color: _warn, size: 40),
           const SizedBox(height: 12),
           Text(
             _s(titleKey),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800, color: _warn, fontSize: 16),
+            style: TextStyle(fontWeight: FontWeight.w800, color: _warn, fontSize: 16),
           ),
           const SizedBox(height: 10),
           Text(
             _s(descKey),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _textSecondary, fontSize: 12.5, height: 1.45),
+            style: TextStyle(color: _textSecondary, fontSize: 12.5, height: 1.45),
           ),
           const SizedBox(height: 10),
           Text(
             _s('disclaimer'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _textFaint, fontSize: 11, fontStyle: FontStyle.italic),
+            style: TextStyle(color: _textFaint, fontSize: 11, fontStyle: FontStyle.italic),
           ),
         ],
       ),
@@ -843,7 +844,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
           child: Text(
             result.phraseTask != null ? _s('resultIntroDual') : _s('resultIntro'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _textSecondary, fontSize: 12, height: 1.4),
+            style: TextStyle(color: _textSecondary, fontSize: 12, height: 1.4),
           ),
         ),
         if (result.phraseTask != null) ...[
@@ -860,7 +861,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
         Text(
           _s('disclaimer'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _textFaint, fontSize: 11, fontStyle: FontStyle.italic),
+          style: TextStyle(color: _textFaint, fontSize: 11, fontStyle: FontStyle.italic),
         ),
       ],
     );
@@ -889,7 +890,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 11.5, color: _textSecondary, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 11.5, color: _textSecondary, fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -902,7 +903,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
             children: [
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: _textPrimary,
@@ -910,7 +911,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                 ),
               ),
               const SizedBox(width: 4),
-              Text(unit, style: const TextStyle(fontSize: 12, color: _textFaint, fontWeight: FontWeight.w600)),
+              Text(unit, style: TextStyle(fontSize: 12, color: _textFaint, fontWeight: FontWeight.w600)),
             ],
           ),
         ],
@@ -931,7 +932,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.4)),
+            child: Text(text, style: TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.4)),
           ),
         ],
       ),
@@ -960,7 +961,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
         children: [
           Text(
             _s('reasonTitle'),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textPrimary),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textPrimary),
           ),
           const SizedBox(height: 12),
           _reasonPoint(
@@ -980,7 +981,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
           ),
           Text(
             _s('reasonDisclaimer'),
-            style: const TextStyle(fontSize: 10.5, color: _textFaint, fontStyle: FontStyle.italic),
+            style: TextStyle(fontSize: 10.5, color: _textFaint, fontStyle: FontStyle.italic),
           ),
         ],
       ),
@@ -1002,7 +1003,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
             Flexible(
               child: Text(
                 '$taskLabel — ${_s("metricsTitle")}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textPrimary),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _textPrimary),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -1012,7 +1013,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                 result.extractionUsed
                     ? '${_s("fromSegment")} (${result.segmentDurationSeconds?.toStringAsFixed(2)}s)'
                     : _s('fromWhole'),
-                style: const TextStyle(fontSize: 10.5, color: _textFaint, fontStyle: FontStyle.italic),
+                style: TextStyle(fontSize: 10.5, color: _textFaint, fontStyle: FontStyle.italic),
                 textAlign: TextAlign.right,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1123,7 +1124,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
     final features = _lastResult?.vowelTask.features;
 
     return ListenableBuilder(
-      listenable: LanguageController.instance,
+      listenable: appSettings,
       builder: (context, _) => SizedBox.expand(
       child: Container(
       color: _bg,
@@ -1143,7 +1144,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                       children: [
                         Text(
                           _s('title'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                             color: _textPrimary,
@@ -1153,7 +1154,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                         const SizedBox(height: 3),
                         Text(
                           _s('subtitle'),
-                          style: const TextStyle(fontSize: 13, color: _textSecondary, fontWeight: FontWeight.w500),
+                          style: TextStyle(fontSize: 13, color: _textSecondary, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -1170,7 +1171,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                         });
                         widget.onClose?.call();
                       },
-                      icon: const Icon(Icons.close_rounded, color: _textSecondary),
+                      icon: Icon(Icons.close_rounded, color: _textSecondary),
                     ),
                 ],
               ),
@@ -1187,7 +1188,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                               height: 148,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: const RadialGradient(
+                                gradient: RadialGradient(
                                   colors: [_surfaceRaised, _surface],
                                 ),
                                 border: Border.all(color: _accent.withValues(alpha: 0.4), width: 1.5),
@@ -1203,7 +1204,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                                 child: Container(
                                   width: 108,
                                   height: 108,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     gradient: LinearGradient(
                                       begin: Alignment.topLeft,
@@ -1211,7 +1212,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                                       colors: [_accent, _accentDim],
                                     ),
                                   ),
-                                  child: const Icon(Icons.mic_rounded, color: Color(0xFF071210), size: 40),
+                                  child: Icon(Icons.mic_rounded, color: AppColors.onAccent, size: 40),
                                 ),
                               ),
                             ),
@@ -1220,7 +1221,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                           Text(
                             _includePhraseTask ? _s('taskTitle') : _s('step1Title'),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _textPrimary),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _textPrimary),
                           ),
                           const SizedBox(height: 6),
                           Padding(
@@ -1228,7 +1229,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                             child: Text(
                               _includePhraseTask ? _s('taskDesc') : _s('step1Instruction'),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.5),
+                              style: TextStyle(fontSize: 12.5, color: _textSecondary, height: 1.5),
                             ),
                           ),
                         ],
@@ -1250,7 +1251,7 @@ class _PhonationTestScreenState extends State<PhonationTestScreen> with SingleTi
                       Expanded(
                         child: Text(
                           _extractVowelSegment ? _s('toggleExtractOn') : _s('toggleExtractOff'),
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary),
                         ),
                       ),
                       Switch(
