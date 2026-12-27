@@ -22,8 +22,9 @@ Color get _muted => AppColors.textSecondary;
 class SpeechMotorTestScreen extends StatefulWidget {
   final VoidCallback? onClose;
   final ValueChanged<DdkResult>? onResult;
+  final VoidCallback? onViewReport;
 
-  const SpeechMotorTestScreen({super.key, this.onClose, this.onResult});
+  const SpeechMotorTestScreen({super.key, this.onClose, this.onResult, this.onViewReport});
 
   @override
   State<SpeechMotorTestScreen> createState() => _SpeechMotorTestScreenState();
@@ -526,6 +527,18 @@ class _SpeechMotorTestScreenState extends State<SpeechMotorTestScreen> {
         result.interpretationNote,
         style: TextStyle(color: _muted, fontSize: 13, height: 1.45),
       ),
+      if (widget.onViewReport != null) ...[
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: widget.onViewReport,
+            icon: const Icon(Icons.analytics_outlined),
+            label: Text(tr('closeButton')),
+            style: OutlinedButton.styleFrom(foregroundColor: _accent),
+          ),
+        ),
+      ],
     ],
   );
 
