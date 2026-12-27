@@ -121,6 +121,19 @@ def _log_result(report: dict) -> None:
     )
 
 
+def _drop_saved_audio(report: dict, config: dict) -> None:
+    """Remove raw.wav and enhanced.wav after the check (plots and report.json stay).
+    Set api_keep_audio: true in the config to keep them."""
+    if config.get("api_keep_audio", False):
+        return
+    out_dir = resolve_path(config, "outputs") / report["clip_id"]
+    for name in ("raw.wav", "enhanced.wav"):
+        try:
+            (out_dir / name).unlink()
+        except FileNotFoundError:
+            pass
+
+
 @app.post("/quality/check")
 async def quality_check(
     audio: UploadFile = File(...),
@@ -157,6 +170,7 @@ async def quality_check(
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     _log_result(report)
+    _drop_saved_audio(report, config)
     return report
 
 

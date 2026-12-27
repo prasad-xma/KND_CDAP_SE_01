@@ -10,6 +10,14 @@ class AuthError implements Exception {
   String toString() => 'AuthError($key)';
 }
 
+class UserProfile {
+  final String email;
+  final String username;
+  final int? age;
+
+  const UserProfile({required this.email, required this.username, this.age});
+}
+
 abstract class AuthService {
   static AuthService instance = FirebaseAuthService();
 
@@ -27,6 +35,12 @@ abstract class AuthService {
   });
 
   Future<void> sendPasswordReset(String email);
+
+  Future<UserProfile?> loadProfile();
+
+  Future<void> updateProfile({required String username, required int age});
+
+  Future<void> deleteAccount(String password);
 
   Future<void> logout();
 
@@ -92,6 +106,63 @@ class FirebaseAuthService implements AuthService {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') return;
       throw AuthError(_keyFor(e.code));
+    }
+  }
+
+  @override
+  Future<UserProfile?> loadProfile() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    int? age;
+    String username = _usernameOf(user);
+    try {
+      final doc = await _db.collection('users').doc(user.uid).get();
+      final data = doc.data();
+      if (data != null) {
+        username = (data['username'] as String?) ?? username;
+        age = (data['age'] as num?)?.toInt();
+      }
+    } on FirebaseException {
+      // offline: fall back to what Firebase Auth has
+    }
+    return UserProfile(email: user.email ?? '', username: username, age: age);
+  }
+
+  @override
+  Future<void> updateProfile({required String username, required int age}) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthError('authUnknownError');
+    try {
+      await user.updateDisplayName(username);
+      await _db.collection('users').doc(user.uid).set(
+        {'username': username, 'age': age},
+        SetOptions(merge: true),
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthError(_keyFor(e.code));
+    } on FirebaseException {
+      throw const AuthError('authUnknownError');
+    }
+  }
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) throw const AuthError('authUnknownError');
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+      await _db.collection('users').doc(user.uid).delete();
+      await user.delete();
+      await _setRememberMe(false);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw const AuthError('authWrongPassword');
+      }
+      throw AuthError(_keyFor(e.code));
+    } on FirebaseException {
+      throw const AuthError('authUnknownError');
     }
   }
 

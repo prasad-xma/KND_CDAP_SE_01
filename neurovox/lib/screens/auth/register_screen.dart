@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -5,6 +6,7 @@ import '../../core/i18n/language_controller.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/widgets/language_toggle_button.dart';
 import '../home_screen.dart';
+import '../info_screens.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -27,8 +29,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _agreeToTerms = false;
   bool _loading = false;
 
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+        );
+
   @override
   void dispose() {
+    _privacyTap.dispose();
     _usernameController.dispose();
     _emailController.dispose();
     _ageController.dispose();
@@ -303,7 +311,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               return tr('usernameRequired');
                             }
                             if (value.trim().length < 3) {
-                              return 'Username must be at least 3 characters';
+                              return tr('usernameMinLength');
                             }
                             return null;
                           },
@@ -428,17 +436,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     TextSpan(text: tr('agreeTermsPrefix')),
                                     TextSpan(
                                       text: tr('termsOfService'),
+                                      recognizer: _privacyTap,
                                       style: const TextStyle(
                                         color: primaryTeal,
                                         fontWeight: FontWeight.w700,
+                                        decoration: TextDecoration.underline,
                                       ),
                                     ),
                                     TextSpan(text: tr('andText')),
                                     TextSpan(
                                       text: tr('privacyPolicy'),
+                                      recognizer: _privacyTap,
                                       style: const TextStyle(
                                         color: primaryTeal,
                                         fontWeight: FontWeight.w700,
+                                        decoration: TextDecoration.underline,
                                       ),
                                     ),
                                   ],

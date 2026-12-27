@@ -64,6 +64,25 @@ def test_clean_wav_passes(client):
     jsonschema.validate(report, REPORT_SCHEMA)
     assert report["decision"] == "PASS"
     assert report["next_component"] == "component2"
+    assert report["audio_for_next_stage"].endswith(".wav")
+
+
+def test_uploaded_audio_is_not_kept(client, tmp_path):
+    report = _post(client, _wav_bytes(clean_take()), "patient_vowel.wav").json()
+    out_dir = os.path.dirname(report["audio_for_next_stage"])
+    assert not os.path.exists(os.path.join(out_dir, "raw.wav"))
+    assert not os.path.exists(os.path.join(out_dir, "enhanced.wav"))
+    assert os.path.isfile(os.path.join(out_dir, "waveform.png"))
+
+
+def test_keep_audio_option_keeps_the_files(tmp_path):
+    cfg = gate_config(tmp_path)
+    cfg["api_keep_audio"] = True
+    api.app.dependency_overrides[api.get_config] = lambda: cfg
+    try:
+        report = _post(TestClient(api.app), _wav_bytes(clean_take()), "patient_vowel.wav").json()
+    finally:
+        api.app.dependency_overrides.clear()
     assert os.path.isfile(report["audio_for_next_stage"])
 
 
