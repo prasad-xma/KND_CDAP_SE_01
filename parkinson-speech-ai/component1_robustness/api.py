@@ -32,7 +32,7 @@ from fastapi.responses import FileResponse
 
 import librosa
 
-from component1_robustness.config import load_config, resolve_path
+from component1_robustness.config import config_for_task, load_config, resolve_path
 from component1_robustness.pipeline import TASKS, run_gate
 from component1_robustness.room_check import check_room, room_check_config
 from component1_robustness.voice_check import voice_check_config
@@ -76,6 +76,11 @@ def _thresholds(config: dict) -> dict:
     return {
         "min_duration_s": config["min_duration_s"],
         "max_duration_s": config["max_duration_s"],
+        "duration_limits_by_task": {
+            task: {key: config_for_task(config, task)[key]
+                   for key in ("min_duration_s", "max_duration_s")}
+            for task in TASKS
+        },
         "max_clipping_pct": config["max_clipping_pct"],
         "min_voice_activity_pct": config.get("min_voice_activity_pct"),   # None: rule removed (v1.11)
         "comp1a_pass_db": config.get("comp1a_pass_db", 10.0),
