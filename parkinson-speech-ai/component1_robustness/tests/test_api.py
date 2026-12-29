@@ -55,6 +55,8 @@ def test_health_reports_thresholds(client):
     assert thresholds["comp1a_pass_db"] == cfg["comp1a_pass_db"]
     assert thresholds["min_speech_band_contrast_db"] == cfg["voice_check"]["min_speech_band_contrast_db"]
     assert set(thresholds["feature_tolerances"]) == {"vowel", "ddk"}
+    assert thresholds["duration_limits_by_task"]["ddk"]["max_duration_s"] == 6.0
+    assert thresholds["duration_limits_by_task"]["vowel"]["max_duration_s"] == 5.0
 
 
 def test_clean_wav_passes(client):
@@ -89,6 +91,20 @@ def test_keep_audio_option_keeps_the_files(tmp_path):
 def test_ddk_task_routes_to_component3(client):
     report = _post(client, _wav_bytes(make_ddk()), "patient_ddk.wav", task="ddk").json()
     assert report["decision"] == "PASS" and report["next_component"] == "component3"
+
+
+@pytest.mark.parametrize("filename", ["ddk_pa.wav", "ddk_ta.wav"])
+@pytest.mark.parametrize("seconds,accepted", [(6.0, True), (6.01, False)])
+def test_ddk_api_six_second_limit(client, filename, seconds, accepted):
+    response = _post(client, _wav_bytes(make_ddk(duration_s=seconds)), filename, task="ddk")
+    assert response.status_code == 200
+    report = response.json()
+    if accepted:
+        assert report["decision"] == "PASS"
+        assert report["next_component"] == "component3"
+    else:
+        assert report["reason"] == "too_long"
+        assert "6 seconds" in report["user_message"]
 
 
 def test_1s_wav_fails_too_short_with_200(client):
