@@ -42,6 +42,7 @@ The report has no timestamps, so the same input and config give byte-identical r
 """
 
 import hashlib
+from copy import copy
 import json
 import math
 import os
@@ -54,7 +55,7 @@ import soundfile as sf
 from common.audio_io import ensure_wav
 from component1_robustness.clinical_measures import (RESEARCH_MIN_SNR_DB, snr_db, steady_segment, voice_measures,
                                                        voice_to_noise_db, voiced_audio)
-from component1_robustness.config import resolve_path
+from component1_robustness.config import config_for_task, resolve_path
 from component1_robustness.enhancement import enhance, noise_reference
 from component1_robustness.features_check import compare_features, ddk_features, phonation_features
 from component1_robustness.gate_models import (
@@ -315,7 +316,14 @@ def run_gate(audio_path: str | Path, task: str, config: dict, gate=None,
     """
     if task not in TASKS:
         raise ValueError(f"task must be one of {list(TASKS)}, got {task!r}")
-    gate = gate or load_gate_model(config["gate_model"], config)
+    config = config_for_task(config, task)
+    if gate is None:
+        gate = load_gate_model(config["gate_model"], config)
+    else:
+        # Reused gate instances have their own duration precheck. Give this
+        # request the same task limit without changing the caller's instance.
+        gate = copy(gate)
+        gate.config = config
 
     input_sha256 = sha256_file(audio_path)
     clip_id = make_clip_id(audio_path, input_sha256)

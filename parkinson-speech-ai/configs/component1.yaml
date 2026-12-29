@@ -17,6 +17,8 @@ sample_rate: 16000            # Hz, mono
 # Duration check (seconds)
 min_duration_s: 1.5
 max_duration_s: 5.0                # = the app's 5 s recording timer; takes that overrun it fail too_long
+task_max_duration_s:
+  ddk: 6.0                       # Both PA and TA use task=ddk and a 6 s recorder.
 
 # Quality thresholds
 comp1a_pass_db: 10.0          # comp1-A (v1.5): PASS when speech-band contrast >= this. PLACEHOLDER (real voice: 11-15 dB)
