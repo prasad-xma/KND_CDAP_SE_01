@@ -25,3 +25,9 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
 def resolve_path(config: dict[str, Any], key: str) -> Path:
     """Absolute path for config["paths"][key]; relative entries are taken from the repo root."""
     return REPO_ROOT / config["paths"][key]  # an absolute entry overrides REPO_ROOT
+
+
+def config_for_task(config: dict[str, Any], task: str) -> dict[str, Any]:
+    """Apply a task's optional duration limit without mutating shared settings."""
+    maximum = (config.get("task_max_duration_s") or {}).get(task, config["max_duration_s"])
+    return dict(config, max_duration_s=maximum)
