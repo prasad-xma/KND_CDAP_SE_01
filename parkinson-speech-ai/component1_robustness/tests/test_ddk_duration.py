@@ -13,7 +13,7 @@ from conftest import gate_config, make_ddk, write_wav
 def test_task_limits_preserve_the_shared_config():
     cfg = load_config()
     before = copy.deepcopy(cfg)
-    assert config_for_task(cfg, "ddk")["max_duration_s"] == 6.0
+    assert config_for_task(cfg, "ddk")["max_duration_s"] == 6.2
     assert config_for_task(cfg, "vowel")["max_duration_s"] == 5.0
     assert cfg == before
 
@@ -45,7 +45,7 @@ def test_ddk_duration_passes_both_prechecks(tmp_path, monkeypatch, task_name, se
 
 
 @pytest.mark.parametrize("task_name", ["pa", "ta"])
-@pytest.mark.parametrize("seconds,reason", [(1.4, "too_short"), (6.01, "too_long")])
+@pytest.mark.parametrize("seconds,reason", [(1.4, "too_short"), (6.21, "too_long")])
 def test_ddk_outside_limit_stops_before_quality_analysis(tmp_path, monkeypatch, task_name, seconds, reason):
     cfg = gate_config(tmp_path, gate_model="comp1-A")
 
@@ -59,7 +59,7 @@ def test_ddk_outside_limit_stops_before_quality_analysis(tmp_path, monkeypatch, 
     assert report["reason"] == reason
     assert report["quality_before"] is None
     if reason == "too_long":
-        assert "6 seconds" in report["user_message"]
+        assert "6.2 seconds" in report["user_message"]
 
 
 def test_six_second_vowel_still_fails(tmp_path):
